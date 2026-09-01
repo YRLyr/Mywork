@@ -9,11 +9,8 @@
 
 ## 当前内容
 
-- `test1.py` — 实验1 的最小可运行 Python 示例,包含:
-  - `self_check()`:打印 Python / Flask / SQLAlchemy 实际版本,并尝试对 MySQL 8.1
-    做一次最小连接探针。
-  - `create_app()`:暴露 `/`(JSON 元信息)与 `/healthz`(健康检查)。
-  - `probe_mysql()`:通过 SQLAlchemy + pymysql 异步探针,失败仅打印不抛异常。
+- `test1.py` — 实验1 的最小可运行 Python 示例。脚本检查 `README.md`、
+  `requirements.txt`、`.gitignore` 与 `test1.py` 是否齐全,成功时输出 `PASS`。
 - `requirements.txt` — 锁定 `flask==3.0.3`、`sqlalchemy==2.0.36`、`pymysql==1.1.1`、
   `python-dotenv==1.0.1`,便于在新的 venv 中一次安装。
 - `.gitignore` — 忽略 `.idea/`、`__pycache__/`、`.env`、密钥、临时文件等。
@@ -28,11 +25,8 @@ python -m venv .venv
 # 2. 安装依赖
 pip install -r requirements.txt
 
-# 3. 自检 + MySQL 探针
+# 3. 运行项目结构测试
 python test1.py
-
-# 4. 启动 Flask(默认 127.0.0.1:5000)
-python -c "from test1 import create_app; create_app().run(port=5000)"
 ```
 
 ## 后续计划
@@ -43,7 +37,7 @@ python -c "from test1 import create_app; create_app().run(port=5000)"
 
 ## AI 协作
 
-- 主用:WorkBuddy — 用于规划任务、撰写文档、代码审查。
-- 备用:DeepSeek Harness — 用于终端内即时补全、读文件、跑 diff。
+- 主用:Codex — 用于理解项目、编辑文件、运行验证和整理实验记录。
+- 备用:DeepSeek Harness — 用于终端内解释项目结构和生成简短建议。
 
 更多说明见 `CONVENTIONS.md` 与实验报告。
