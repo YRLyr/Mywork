@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="action-band">
+  <form method="get" class="inline-form">
+    <label class="inline-label">
+      <span>统计日期</span>
+      <input type="date" name="date" value="{{ stat_date }}">
+    </label>
+    <button class="primary-button" type="submit">生成统计</button>
+  </form>
+</section>
+
+<section class="content-grid two">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>公司日统计</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>公司</th><th>入库</th><th>出库</th><th>待取</th><th>滞留</th><th>滞留率</th></tr>
+        </thead>
+        <tbody>
+          {% for row in company_stats %}
+            <tr>
+              <td>{{ row.company_name }}</td>
+              <td>{{ row.inbound_quantity }}</td>
+              <td>{{ row.outbound_quantity }}</td>
+              <td>{{ row.pending_quantity }}</td>
+              <td>{{ row.stale_quantity }}</td>
+              <td><span class="status">{{ row.stale_rate }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted center">暂无统计数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <h2>平均取件效率</h2>
+    </div>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr><th>公司</th><th>平均分钟</th></tr>
+        </thead>
+        <tbody>
+          {% for row in avg_pickup %}
+            <tr>
+              <td>{{ row.company_name }}</td>
+              <td>{{ row.avg_minutes }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted center">暂无取件效率数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>小时高峰</h2>
+  </div>
+  <div class="hour-list">
+    {% for row in hourly_stats %}
+      <div class="hour-row">
+        <span class="hour-slot">{{ row.time_slot }}</span>
+        <div class="hour-track"><span style="width: {{ row.bar_width }}%"></span></div>
+        <span class="hour-count">{{ row.total_process_count }}</span>
+        <span class="hour-detail">入 {{ row.inbound_count }} / 出 {{ row.outbound_count }} / 问 {{ row.problem_count }} / 寄 {{ row.shipment_count }}</span>
+      </div>
+    {% empty %}
+      <p class="muted">暂无高峰数据</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

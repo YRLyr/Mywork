@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid form-and-result">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>取件核验</h2>
+    </div>
+    <form method="post" class="form-grid" data-proxy-form>
+      {% csrf_token %}
+      <label>
+        <span>取件码</span>
+        <input name="pickup_code" required value="{{ form.pickup_code|default:'' }}" placeholder="A-01-02-0156">
+      </label>
+      <label>
+        <span>取件人手机号</span>
+        <input name="actual_user_phone" maxlength="11" pattern="1[0-9]{10}" value="{{ form.actual_user_phone|default:'' }}">
+      </label>
+      <label>
+        <span>核验方式</span>
+        <select name="verification_type">
+          <option value="PICKUP_CODE">取件码</option>
+          <option value="ID_CARD">身份证</option>
+          <option value="PHONE">手机号</option>
+        </select>
+      </label>
+      <label class="check-line">
+        <input type="checkbox" name="verified_recipient_identity" value="1" checked>
+        <span>已核验收件人身份</span>
+      </label>
+      <label class="check-line">
+        <input type="checkbox" name="is_proxy" value="1" data-proxy-toggle>
+        <span>代取</span>
+      </label>
+      <div class="proxy-fields" data-proxy-fields>
+        <label>
+          <span>代取人</span>
+          <input name="proxy_name" value="{{ form.proxy_name|default:'' }}">
+        </label>
+        <label>
+          <span>代取人手机号</span>
+          <input name="proxy_phone" maxlength="11" pattern="1[0-9]{10}" value="{{ form.proxy_phone|default:'' }}">
+        </label>
+        <label>
+          <span>代取人证件号</span>
+          <input name="proxy_id_card_no" maxlength="18" value="{{ form.proxy_id_card_no|default:'' }}">
+        </label>
+        <label class="check-line">
+          <input type="checkbox" name="verified_proxy_identity" value="1">
+          <span>已核验代取人身份</span>
+        </label>
+      </div>
+      <label>
+        <span>操作员</span>
+        <input name="operator_name" value="{{ form.operator_name|default:'驿站管理员' }}">
+      </label>
+      <button class="primary-button wide" type="submit">确认出库</button>
+    </form>
+  </article>
+
+  <article class="panel result-panel">
+    <div class="panel-title">
+      <h2>出库结果</h2>
+    </div>
+    {% if result %}
+      <dl class="result-list">
+        <div><dt>包裹 ID</dt><dd>{{ result.package_id }}</dd></div>
+        <div><dt>单号</dt><dd>{{ result.tracking_no }}</dd></div>
+        <div><dt>取件码</dt><dd>{{ result.pickup_code }}</dd></div>
+        <div><dt>状态</dt><dd>{{ result.status }}</dd></div>
+        <div><dt>出库时间</dt><dd>{{ result.outbound_time|date:"Y-m-d H:i" }}</dd></div>
+        <div><dt>取件耗时</dt><dd>{{ result.pickup_duration_minutes }} 分钟</dd></div>
+        <div><dt>代取</dt><dd>{% if result.is_proxy %}是{% else %}否{% endif %}</dd></div>
+        <div><dt>操作员</dt><dd>{{ result.operator_name }}</dd></div>
+      </dl>
+    {% else %}
+      <div class="empty-state">
+        <strong>等待核验</strong>
+      </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>待取包裹</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>用户</th><th>手机号</th><th>单号</th><th>公司</th><th>取件码</th><th>库位</th><th>天数</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+        {% for row in pending %}
+          <tr>
+            <td>{{ row.user_name }}</td>
+            <td>{{ row.phone }}</td>
+            <td>{{ row.tracking_no }}</td>
+            <td>{{ row.company_name }}</td>
+            <td><code>{{ row.pickup_code }}</code></td>
+            <td>{{ row.shelf_code }}</td>
+            <td>{{ row.retention_days }}</td>
+            <td><span class="status">{{ row.retention_status }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="muted center">暂无待取包裹</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

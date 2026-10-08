@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid form-and-result">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>寄件下单</h2>
+    </div>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <label>
+        <span>寄件人</span>
+        <input name="sender_name" required>
+      </label>
+      <label>
+        <span>寄件手机号</span>
+        <input name="sender_phone" required maxlength="11" pattern="1[0-9]{10}">
+      </label>
+      <label>
+        <span>承运公司</span>
+        <select name="company_id" required>
+          {% for row in companies %}
+            <option value="{{ row.company_id }}">{{ row.company_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>重量 kg</span>
+        <input name="weight_kg" type="number" min="0.01" step="0.01" placeholder="首重 8 元">
+      </label>
+      <label>
+        <span>收件人</span>
+        <input name="recipient_name" required>
+      </label>
+      <label>
+        <span>收件手机号</span>
+        <input name="recipient_phone" required maxlength="11" pattern="1[0-9]{10}">
+      </label>
+      <label class="span-2">
+        <span>收件地址</span>
+        <textarea name="recipient_address" required rows="4"></textarea>
+      </label>
+      <button class="primary-button wide" type="submit">创建寄件订单</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <h2>交接批次</h2>
+    </div>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>公司</th><th>类型</th><th>寄件数</th><th>时间</th></tr>
+        </thead>
+        <tbody>
+          {% for row in handovers %}
+            <tr>
+              <td>{{ row.handover_id }}</td>
+              <td>{{ row.company_name }}</td>
+              <td>{{ row.handover_type }}</td>
+              <td>{{ row.shipment_count }}</td>
+              <td>{{ row.handover_time|date:"m-d H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="muted center">暂无交接批次</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>寄件订单</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>订单号</th><th>公司</th><th>寄件人</th><th>收件人</th><th>重量</th><th>费用</th><th>面单</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for row in orders %}
+          <tr>
+            <td>{{ row.order_no }}</td>
+            <td>{{ row.company_name }}</td>
+            <td>{{ row.sender_name }}</td>
+            <td>{{ row.recipient_name }}</td>
+            <td>{{ row.weight_kg|default:"-" }}</td>
+            <td>{{ row.fee_amount|default:"-" }}</td>
+            <td>{{ row.waybill_no|default:"-" }}</td>
+            <td><span class="status">{{ row.order_status }}</span></td>
+            <td>
+              <div class="button-row">
+                {% if not row.waybill_no %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="print">
+                    <input type="hidden" name="shipment_id" value="{{ row.shipment_id }}">
+                    <button class="small-button" type="submit">打印面单</button>
+                  </form>
+                {% endif %}
+                {% if row.waybill_no and row.order_status != 'HANDED_OVER' %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="handover">
+                    <input type="hidden" name="shipment_id" value="{{ row.shipment_id }}">
+                    <input type="hidden" name="operator_name" value="驿站管理员">
+                    <button class="small-button green" type="submit">交接</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="muted center">暂无寄件订单</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

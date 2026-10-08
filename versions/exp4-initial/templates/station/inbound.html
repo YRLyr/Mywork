@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid form-and-result">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>入库扫描</h2>
+    </div>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <label>
+        <span>快递单号</span>
+        <input name="tracking_no" required value="{{ form.tracking_no|default:'' }}" placeholder="按规则自动识别公司">
+      </label>
+      <label>
+        <span>收件人</span>
+        <input name="recipient_name" required value="{{ form.recipient_name|default:'' }}">
+      </label>
+      <label>
+        <span>收件手机号</span>
+        <input name="recipient_phone" required maxlength="11" pattern="1[0-9]{10}" value="{{ form.recipient_phone|default:'' }}">
+      </label>
+      <label>
+        <span>寄件人</span>
+        <input name="sender_name" value="{{ form.sender_name|default:'' }}">
+      </label>
+      <label>
+        <span>寄件手机号</span>
+        <input name="sender_phone" maxlength="11" pattern="1[0-9]{10}" value="{{ form.sender_phone|default:'' }}">
+      </label>
+      <label>
+        <span>操作员</span>
+        <input name="operator_name" value="{{ form.operator_name|default:'驿站管理员' }}">
+      </label>
+      <button class="primary-button wide" type="submit">确认入库</button>
+    </form>
+  </article>
+
+  <article class="panel result-panel">
+    <div class="panel-title">
+      <h2>入库结果</h2>
+    </div>
+    {% if result %}
+      <dl class="result-list">
+        <div><dt>包裹 ID</dt><dd>{{ result.package_id }}</dd></div>
+        <div><dt>快递公司</dt><dd>{{ result.company_name }}</dd></div>
+        <div><dt>单号</dt><dd>{{ result.tracking_no }}</dd></div>
+        <div><dt>收件人</dt><dd>{{ result.recipient_name }}</dd></div>
+        <div><dt>库位</dt><dd>{{ result.shelf_code }}</dd></div>
+        <div class="highlight"><dt>取件码</dt><dd>{{ result.pickup_code }}</dd></div>
+        <div><dt>状态</dt><dd>{{ result.status }}</dd></div>
+        <div><dt>入库时间</dt><dd>{{ result.inbound_time|date:"Y-m-d H:i" }}</dd></div>
+      </dl>
+    {% else %}
+      <div class="empty-state">
+        <strong>等待扫描</strong>
+      </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>最近入库记录</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>单号</th><th>公司</th><th>收件人</th><th>手机号</th><th>库位</th><th>取件码</th><th>状态</th><th>时间</th></tr>
+      </thead>
+      <tbody>
+        {% for row in recent %}
+          <tr>
+            <td>{{ row.package_id }}</td>
+            <td>{{ row.tracking_no }}</td>
+            <td>{{ row.company_name }}</td>
+            <td>{{ row.recipient_name }}</td>
+            <td>{{ row.recipient_phone }}</td>
+            <td>{{ row.shelf_code }}</td>
+            <td><code>{{ row.pickup_code }}</code></td>
+            <td><span class="status">{{ row.status }}</span></td>
+            <td>{{ row.inbound_time|date:"m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="muted center">暂无入库记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

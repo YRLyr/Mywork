@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - 校园快递驿站包裹管理系统</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'station:dashboard' %}">
+        <span class="brand-mark">驿</span>
+        <span>
+          <strong>校园快递驿站</strong>
+          <small>包裹管理系统</small>
+        </span>
+      </a>
+      <nav class="nav-list">
+        <a class="{% if active == 'dashboard' %}is-active{% endif %}" href="{% url 'station:dashboard' %}">工作台</a>
+        <a class="{% if active == 'inbound' %}is-active{% endif %}" href="{% url 'station:inbound' %}">包裹入库</a>
+        <a class="{% if active == 'pickup' %}is-active{% endif %}" href="{% url 'station:pickup' %}">取件出库</a>
+        <a class="{% if active == 'stale' %}is-active{% endif %}" href="{% url 'station:stale' %}">滞留退回</a>
+        <a class="{% if active == 'issues' %}is-active{% endif %}" href="{% url 'station:issues' %}">问题件</a>
+        <a class="{% if active == 'shipments' %}is-active{% endif %}" href="{% url 'station:shipments' %}">寄件交接</a>
+        <a class="{% if active == 'stats' %}is-active{% endif %}" href="{% url 'station:stats' %}">数据统计</a>
+       {# <a class="{% if active == 'sql_objects' %}is-active{% endif %}" href="{% url 'station:sql_objects' %}">SQL 对象</a> #}
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Courier Service</p>
+          <h1>{{ title }}</h1>
+        </div>
+        <div class="top-actions">
+          <a class="ghost-button" href="{% url 'station:stats' %}">统计</a>
+          <a class="primary-button" href="{% url 'station:inbound' %}">入库</a>
+        </div>
+      </header>
+
+      {% if messages %}
+        <section class="message-stack">
+          {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

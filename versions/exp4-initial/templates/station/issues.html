@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid form-and-result">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>登记问题件</h2>
+    </div>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <label>
+        <span>关联包裹</span>
+        <select name="package_id">
+          <option value="">无关联包裹</option>
+          {% for row in packages %}
+            <option value="{{ row.package_id }}">{{ row.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>问题类型</span>
+        <select name="issue_type" required>
+          <option value="DAMAGED">破损件</option>
+          <option value="MIS_SORTED">错分件</option>
+          <option value="NO_HEAD">无头件</option>
+          <option value="LOST">遗失件</option>
+          <option value="OTHER">其他</option>
+        </select>
+      </label>
+      <label>
+        <span>登记人</span>
+        <input name="reporter_name" value="驿站管理员">
+      </label>
+      <label>
+        <span>责任快递员</span>
+        <select name="responsible_courier_id">
+          <option value="">待确认</option>
+          {% for row in couriers %}
+            <option value="{{ row.courier_id }}">{{ row.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>联系对象</span>
+        <select name="contact_target" required>
+          <option value="COURIER">快递员</option>
+          <option value="SENDER">寄件人</option>
+          <option value="RECIPIENT">收件人</option>
+        </select>
+      </label>
+      <label class="span-2">
+        <span>问题描述</span>
+        <textarea name="description" required rows="5" placeholder="破损、错分、无头件等处理要点"></textarea>
+      </label>
+      <button class="primary-button wide" type="submit">登记问题件</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <h2>处理状态</h2>
+    </div>
+    <div class="status-legend">
+      <span>REGISTERED</span>
+      <span>CONTACTED</span>
+      <span>PROCESSING</span>
+      <span>RESOLVED</span>
+      <span>CLOSED</span>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>问题件记录</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>类型</th><th>包裹</th><th>快递员</th><th>描述</th><th>状态</th><th>处理结果</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for row in tickets %}
+          <tr>
+            <td>{{ row.issue_no }}</td>
+            <td>{{ row.issue_type }}</td>
+            <td>{{ row.tracking_no|default:"-" }}</td>
+            <td>{{ row.courier_name|default:"-" }}</td>
+            <td class="wide-cell">{{ row.description }}</td>
+            <td><span class="status">{{ row.process_status }}</span></td>
+            <td>{{ row.process_result|default:"-" }}</td>
+            <td>
+              <form method="post" class="row-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="issue_id" value="{{ row.issue_id }}">
+                <select name="process_status">
+                  {% for status in issue_status %}
+                    <option value="{{ status }}" {% if status == row.process_status %}selected{% endif %}>{{ status }}</option>
+                  {% endfor %}
+                </select>
+                <input name="process_result" value="{{ row.process_result|default:'' }}" placeholder="处理结果">
+                <button class="small-button" type="submit">更新</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="muted center">暂无问题件记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

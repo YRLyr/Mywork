@@ -1,0 +1,99 @@
+校园快递驿站管理系统 - 文件夹说明
+
+一、主要文件夹与文件用途
+
+1. sql
+   存放数据库实现脚本。
+   - 01_schema.sql：创建数据库、数据表、主键、外键、约束和索引。
+   - 02_programmability.sql：创建视图、存储过程、函数、触发器等数据库对象。
+   - 03_seed_and_verification.sql：插入测试数据，并提供验证查询。
+
+2. templates
+   存放前端页面模板，即 Django 使用的 HTML 页面。
+   - templates/base.html：公共页面框架。
+   - templates/station/*.html：工作台、入库、取件、统计、问题件、SQL 对象查看等页面。
+
+3. static
+   存放前端静态资源。
+   - static/css/app.css：页面样式文件。
+   - static/js/app.js：页面交互脚本。
+
+4. station
+   存放系统主要业务代码。
+   - views.py：各页面和业务功能对应的后端处理逻辑。
+   - urls.py：业务页面路由。
+   - db.py：MySQL 数据库连接、SQL 执行、存储过程调用等公共方法。
+   - management/commands/init_db.py：执行 sql 文件夹中三个 SQL 脚本的初始化命令。
+
+5. courier_web
+   存放 Django 项目配置。
+   - settings.py：项目配置、模板目录、静态文件目录等。
+   - urls.py：项目总路由。
+
+6. manage.py
+   Django 项目管理入口，用于初始化数据库和启动服务。
+
+7. requirements.txt
+   Python 依赖列表，包含 Django、PyMySQL、python-dotenv。
+
+8. .env 和 .env.example
+   .env 是本机运行时使用的环境配置文件。
+   .env.example 是配置示例，可作为修改 .env 的参考。
+
+9. init_database.bat 和 run_server.bat
+   Windows 下的快捷脚本，分别用于初始化数据库和启动服务。
+
+
+二、数据库使用的必要条件
+
+1. 电脑上需要安装并启动 MySQL 服务。
+   建议使用 MySQL 8.0 或以上版本，因为 SQL 脚本使用了 utf8mb4_0900_ai_ci、CHECK 约束、存储过程、触发器等特性。
+
+2. 需要安装 Python 环境，并安装项目依赖。
+   在项目目录执行：
+   pip install -r requirements.txt
+
+3. 需要根据本机 MySQL 情况修改 .env 文件。
+   重点检查以下配置：
+
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_NAME=courierservice
+   DB_USER=root
+   DB_PASSWORD=你的MySQL密码
+
+   说明：
+   - DB_HOST 和 DB_PORT 要与本机 MySQL 地址、端口一致。
+   - DB_USER 和 DB_PASSWORD 要改成本机 MySQL 的真实账号和密码。
+   - DB_NAME 默认建议保持为 courierservice，因为 sql/01_schema.sql 中创建并使用的数据库名也是 courierservice。
+   - 如果必须改 DB_NAME，需要同步修改 SQL 脚本中的数据库名。
+
+4. .env 中配置的 MySQL 账号需要有足够权限。
+   至少需要能够创建数据库、创建表、创建视图、创建存储过程、创建函数、创建触发器、插入数据和查询数据。
+
+5. 初始化数据库。
+   在项目目录执行：
+   python manage.py init_db
+
+   该命令会按顺序执行：
+   - sql/01_schema.sql
+   - sql/02_programmability.sql
+   - sql/03_seed_and_verification.sql
+
+6. 启动系统。
+   在项目目录执行：
+   python manage.py runserver 127.0.0.1:8000
+
+   浏览器访问：
+   http://127.0.0.1:8000/
+
+
+三、补充说明
+
+1. local_django.sqlite3 只是 Django 项目本身的本地辅助文件，业务数据主要使用 MySQL 数据库 courierservice。
+
+2. 如果页面提示数据库连接失败，优先检查：
+   - MySQL 服务是否已经启动。
+   - .env 中的 DB_HOST、DB_PORT、DB_USER、DB_PASSWORD 是否正确。
+   - MySQL 账号是否有创建数据库对象的权限。
+   - 是否已经执行过 python manage.py init_db。

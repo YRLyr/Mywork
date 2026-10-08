@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="action-band">
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="scan">
+    <button class="primary-button" type="submit">扫描滞留件</button>
+  </form>
+  {% if scan_result %}
+    <span class="scan-result">本次标记 {{ scan_result.marked_stale_count }} 件</span>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>滞留与待退回</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>包裹</th><th>用户</th><th>手机号</th><th>公司</th><th>库位</th><th>取件码</th><th>天数</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for row in pending %}
+          <tr>
+            <td>{{ row.tracking_no }}</td>
+            <td>{{ row.user_name }}</td>
+            <td>{{ row.phone }}</td>
+            <td>{{ row.company_name }}</td>
+            <td>{{ row.shelf_code }}</td>
+            <td><code>{{ row.pickup_code }}</code></td>
+            <td>{{ row.retention_days }}</td>
+            <td><span class="status">{{ row.package_status }}</span></td>
+            <td>
+              {% if row.package_status == 'STALE' or row.package_status == 'RETURN_PENDING' %}
+                <form method="post" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="returned">
+                  <input type="hidden" name="package_id" value="{{ row.package_id }}">
+                  <button class="small-button" type="submit">确认退回</button>
+                </form>
+              {% else %}
+                <span class="muted">待观察</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="muted center">暂无滞留风险包裹</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>退回通知</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>通知号</th><th>包裹 ID</th><th>公司</th><th>单号</th><th>原因</th><th>状态</th><th>时间</th></tr>
+      </thead>
+      <tbody>
+        {% for row in notices %}
+          <tr>
+            <td>{{ row.notice_no }}</td>
+            <td>{{ row.package_id }}</td>
+            <td>{{ row.company_name }}</td>
+            <td>{{ row.tracking_no }}</td>
+            <td>{{ row.reason }}</td>
+            <td><span class="status">{{ row.notice_status }}</span></td>
+            <td>{{ row.created_at|date:"m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted center">暂无退回通知</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

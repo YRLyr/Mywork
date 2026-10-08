@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+local_django.sqlite3
+.venv/
+.idea/
