@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel panel-alert">
+  <div class="error-illustration" aria-hidden="true"><svg class="icon"><use href="#icon-alert"></use></svg></div>
+  <span class="section-kicker">服务暂时不可用</span>
+  <h2>无法读取业务数据库</h2>
+  <p class="error-text">{{ error }}</p>
+  <div class="setting-grid"><span>数据库主机</span><strong>{{ db_settings.host }}:{{ db_settings.port }}</strong><span>数据库名称</span><strong>{{ db_settings.database }}</strong><span>连接用户</span><strong>{{ db_settings.user }}</strong><span>密码状态</span><strong>{{ db_settings.password }}</strong></div>
+  <p class="error-help">请确认本机 MySQL 服务已启动，并检查项目中的数据库连接配置。</p>
+  <div class="form-actions"><a class="ghost-button" href="{% url 'station:dashboard' %}">返回工作台</a><button class="primary-button" type="button" onclick="window.location.reload()"><svg class="icon"><use href="#icon-refresh"></use></svg>重新连接</button></div>
+</section>
+{% endblock %}

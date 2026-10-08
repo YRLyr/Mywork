@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load station_filters %}
+
+{% block content %}
+<section class="action-band action-band-rich">
+  <div class="action-copy"><span class="action-icon"><svg class="icon"><use href="#icon-chart"></use></svg></span><div><strong>选择统计日期</strong><p>查看指定日期的公司业务量与小时处理高峰。</p></div></div>
+  <form method="get" class="inline-form date-form" data-submit-form><label class="inline-label"><span class="sr-only">统计日期</span><input type="date" name="date" value="{{ stat_date }}"></label><button class="primary-button" type="submit" data-submit-text="正在生成…">生成统计</button></form>
+</section>
+
+<section class="content-grid stats-split">
+  <article class="panel">
+    <div class="panel-title"><div><span class="panel-index">01</span><div><h2>公司日统计</h2><p>{{ stat_date }} 各公司的入库与待处理情况</p></div></div></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>公司</th><th>入库</th><th>出库</th><th>待取</th><th>滞留</th><th>滞留率</th></tr></thead><tbody>
+        {% for row in company_stats %}<tr><td><strong>{{ row.company_name }}</strong></td><td>{{ row.inbound_quantity }}</td><td>{{ row.outbound_quantity }}</td><td>{{ row.pending_quantity }}</td><td>{{ row.stale_quantity }}</td><td><span class="status" data-tone="{% if row.stale_quantity %}warning{% else %}success{% endif %}">{{ row.stale_rate }}</span></td></tr>
+        {% empty %}<tr><td colspan="6"><div class="table-empty">该日期暂无统计数据</div></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </article>
+
+  <article class="panel efficiency-panel">
+    <div class="panel-title"><div><span class="panel-index">02</span><div><h2>平均取件效率</h2><p>按承运公司汇总入库至出库用时</p></div></div></div>
+    <div class="efficiency-list">
+      {% for row in avg_pickup %}<div><span>{{ row.company_name }}</span><strong>{{ row.avg_minutes }} <small>分钟</small></strong></div>
+      {% empty %}<div class="table-empty">暂无取件效率数据</div>{% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title"><div><span class="panel-index">03</span><div><h2>小时处理高峰</h2><p>入库、出库、问题件与寄件的小时汇总</p></div></div></div>
+  <div class="hour-list">
+    {% for row in hourly_stats %}
+      <div class="hour-row"><span class="hour-slot">{{ row.time_slot }}</span><div class="hour-track"><span style="--progress: {{ row.bar_width }}%"></span></div><span class="hour-count">{{ row.total_process_count }}</span><span class="hour-detail">入 {{ row.inbound_count }} · 出 {{ row.outbound_count }} · 问 {{ row.problem_count }} · 寄 {{ row.shipment_count }}</span></div>
+    {% empty %}<div class="table-empty">该日期暂无小时高峰数据</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

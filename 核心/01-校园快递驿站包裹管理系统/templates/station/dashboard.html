@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load station_filters %}
+
+{% block content %}
+<section class="overview-strip">
+  <div class="overview-copy">
+    <span class="section-kicker">当前运营概览</span>
+    <h2>让每件包裹都有清晰去向</h2>
+    <p>从到站、上架到核验出库，关键状态在同一处完成查看与处理。</p>
+  </div>
+  <div class="overview-actions">
+    <span class="sync-state" data-dashboard-sync aria-live="polite">页面数据已载入</span>
+    <button class="soft-button" type="button" data-dashboard-refresh data-url="{% url 'station:dashboard_overview_api' %}">
+      <svg class="icon"><use href="#icon-refresh"></use></svg><span>更新概览</span>
+    </button>
+  </div>
+</section>
+
+<section class="metric-grid" aria-label="包裹指标">
+  <article class="metric-card accent-ink">
+    <div class="metric-top"><span>包裹总量</span><svg class="icon"><use href="#icon-box"></use></svg></div>
+    <strong data-metric="package_total" data-value="{{ metrics.package_total|default:0 }}">{{ metrics.package_total|default:0 }}</strong>
+    <small>系统内全部包裹记录</small>
+  </article>
+  <article class="metric-card accent-coral">
+    <div class="metric-top"><span>在站包裹</span><svg class="icon"><use href="#icon-grid"></use></svg></div>
+    <strong data-metric="in_station" data-value="{{ metrics.in_station|default:0 }}">{{ metrics.in_station|default:0 }}</strong>
+    <small>当前需要货架管理</small>
+  </article>
+  <article class="metric-card accent-jade">
+    <div class="metric-top"><span>已出库</span><svg class="icon"><use href="#icon-check"></use></svg></div>
+    <strong data-metric="picked_up" data-value="{{ metrics.picked_up|default:0 }}">{{ metrics.picked_up|default:0 }}</strong>
+    <small>已完成核验与领取</small>
+  </article>
+  <article class="metric-card accent-amber">
+    <div class="metric-top"><span>滞留件</span><svg class="icon"><use href="#icon-clock"></use></svg></div>
+    <strong data-metric="stale_count" data-value="{{ metrics.stale_count|default:0 }}">{{ metrics.stale_count|default:0 }}</strong>
+    <small>建议优先联系处理</small>
+  </article>
+  <article class="metric-card accent-red">
+    <div class="metric-top"><span>问题件</span><svg class="icon"><use href="#icon-alert"></use></svg></div>
+    <strong data-metric="problem_count" data-value="{{ metrics.problem_count|default:0 }}">{{ metrics.problem_count|default:0 }}</strong>
+    <small>等待跟进或已处理中</small>
+  </article>
+  <article class="metric-card accent-violet">
+    <div class="metric-top"><span>平均取件</span><svg class="icon"><use href="#icon-chart"></use></svg></div>
+    <div class="metric-unit"><strong data-metric="avg_pickup_minutes" data-value="{{ metrics.avg_pickup_minutes|default:0 }}">{{ metrics.avg_pickup_minutes|default:0 }}</strong><span>分钟</span></div>
+    <small>入库至出库平均用时</small>
+  </article>
+</section>
+
+<section class="content-grid dashboard-split">
+  <article class="panel">
+    <div class="panel-title">
+      <div><span class="panel-index">01</span><div><h2>公司库存</h2><p>按承运公司查看当前业务压力</p></div></div>
+      <a class="text-link" href="{% url 'station:stats' %}">查看统计<svg class="icon"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>快递公司</th><th>在库</th><th>滞留</th><th>问题</th></tr></thead>
+        <tbody>
+          {% for row in inventory %}
+            <tr>
+              <td><strong>{{ row.company_name }}</strong></td>
+              <td>{{ row.in_stock_quantity }}</td>
+              <td>{% if row.stale_quantity %}<span class="number-alert">{{ row.stale_quantity }}</span>{% else %}0{% endif %}</td>
+              <td>{% if row.problem_quantity %}<span class="number-danger">{{ row.problem_quantity }}</span>{% else %}0{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4"><div class="table-empty">暂无库存数据</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel shelf-panel">
+    <div class="panel-title">
+      <div><span class="panel-index">02</span><div><h2>货架占用</h2><p>快速判断各区域剩余容量</p></div></div>
+      <a class="text-link" href="{% url 'station:inbound' %}">去入库<svg class="icon"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="occupancy-list" data-shelf-list>
+      {% for row in shelf_area %}
+        <div class="occupancy-row" data-shelf-area="{{ row.area_code }}">
+          <div class="occupancy-head">
+            <span><b>{{ row.area_code }}</b> 区货架</span>
+            <strong><span>{{ row.used_quantity }}</span> / {{ row.total_capacity }}</strong>
+          </div>
+          <div class="progress" role="progressbar" aria-label="{{ row.area_code }}区货架占用率" aria-valuenow="{{ row.occupancy_rate }}" aria-valuemin="0" aria-valuemax="100">
+            <span style="--progress: {{ row.occupancy_rate }}%"></span>
+          </div>
+          <small>占用 {{ row.occupancy_rate }}%</small>
+        </div>
+      {% empty %}
+        <div class="table-empty">暂无货架数据</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="content-grid dashboard-split">
+  <article class="panel">
+    <div class="panel-title">
+      <div><span class="panel-index">03</span><div><h2>待取清单</h2><p>优先关注滞留天数较长的包裹</p></div></div>
+      <a class="text-link" href="{% url 'station:pickup' %}">开始核验<svg class="icon"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>收件人</th><th>取件码</th><th>库位</th><th>滞留</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for row in pending %}
+            <tr>
+              <td><strong>{{ row.user_name }}</strong></td>
+              <td><code>{{ row.pickup_code|mask_pickup_code }}</code></td>
+              <td><span class="shelf-tag">{{ row.shelf_code }}</span></td>
+              <td>{{ row.retention_days }} 天</td>
+              <td><span class="status" data-tone="{{ row.retention_status|status_tone }}">{{ row.retention_status|status_label }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5"><div class="table-empty">暂无待取件</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <div><span class="panel-index">04</span><div><h2>最近通知</h2><p>真实发送接口接入前保留任务状态</p></div></div>
+      <a class="text-link" href="{% url 'station:stale' %}">滞留处理<svg class="icon"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="table-wrap notification-table">
+      <table>
+        <thead><tr><th>类型</th><th>渠道</th><th>目标</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for row in notices %}
+            <tr>
+              <td><strong>{{ row.notification_type_label }}</strong></td>
+              <td>{{ row.channel_label }}</td>
+              <td class="notification-target">{{ row.target|mask_contact }}</td>
+              <td><span class="status" data-tone="{{ row.status|status_tone }}">{{ row.status_label }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4"><div class="table-empty">暂无通知</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title panel-title-wrap">
+    <div><span class="panel-index">05</span><div><h2>最近入库</h2><p>运单号与取件码默认遮蔽显示</p></div></div>
+    <label class="table-search">
+      <svg class="icon"><use href="#icon-search"></use></svg>
+      <span class="sr-only">筛选最近入库记录</span>
+      <input type="search" placeholder="查公司、收件人或库位" data-table-search data-table-target="recent-packages">
+    </label>
+  </div>
+  <div class="table-wrap">
+    <table id="recent-packages">
+      <thead><tr><th>ID</th><th>运单号</th><th>公司</th><th>收件人</th><th>取件码</th><th>库位</th><th>状态</th><th>入库时间</th></tr></thead>
+      <tbody>
+        {% for row in recent_packages %}
+          <tr>
+            <td class="mono">#{{ row.package_id }}</td>
+            <td class="mono">{{ row.tracking_no|mask_tracking }}</td>
+            <td>{{ row.company_name }}</td>
+            <td><strong>{{ row.recipient_name }}</strong></td>
+            <td><code>{{ row.pickup_code|mask_pickup_code }}</code></td>
+            <td><span class="shelf-tag">{{ row.shelf_code }}</span></td>
+            <td><span class="status" data-tone="{{ row.status|status_tone }}">{{ row.status|status_label }}</span></td>
+            <td>{{ row.inbound_time|date:"m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8"><div class="table-empty">暂无入库记录</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{
+  "source": "courierservice",
+  "restore_database": "courier_exp4_restore_20261008b",
+  "tables": 15,
+  "rows": 70,
+  "all_table_counts_match": true,
+  "sha256": "27ef7f998f7e5739ef9a127368d3b43d8cf92a344c2ecaeaf22cbaf6c239c419",
+  "backup_path": "C:\\Users\\32215\\PycharmProjects\\Mywork\\核心\\01-校园快递驿站包裹管理系统\\logs\\exp4_full_business_backup.json",
+  "run_at": "2026-10-08T11:40:46"
+}

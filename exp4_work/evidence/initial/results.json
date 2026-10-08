@@ -3,8 +3,8 @@
     "python": "3.12.14",
     "django": "6.0.6",
     "mysql": "8.1.0",
-    "database": "courier_exp4_initial_20261008c",
-    "run_at": "2026-10-08T11:18:26",
+    "database": "courier_exp4_initial_20261008d",
+    "run_at": "2026-10-08T11:34:18",
     "project": "C:\\Users\\32215\\PycharmProjects\\Mywork\\versions\\exp4-initial"
   },
   "tests": [
@@ -134,7 +134,7 @@
         },
         "state": {
           "status": "PICKED_UP",
-          "outbound_time": "2026-10-08 11:18:27"
+          "outbound_time": "2026-10-08 11:34:19"
         }
       },
       "passed": true
@@ -195,6 +195,52 @@
       "expected": "注释中的分号不产生不完整SQL",
       "observed": {
         "incomplete_statements": 2
+      },
+      "passed": false
+    },
+    {
+      "id": "T17",
+      "name": "未登录访问管理页",
+      "expected": "跳转至登录页",
+      "observed": {
+        "http": 200,
+        "location": ""
+      },
+      "passed": false
+    },
+    {
+      "id": "T18",
+      "name": "错误密码",
+      "expected": "具备工作人员登录、账号追溯和退出能力",
+      "observed": {
+        "implemented": false
+      },
+      "passed": false
+    },
+    {
+      "id": "T19",
+      "name": "正常工作人员登录",
+      "expected": "具备工作人员登录、账号追溯和退出能力",
+      "observed": {
+        "implemented": false
+      },
+      "passed": false
+    },
+    {
+      "id": "T20",
+      "name": "操作人来源防伪",
+      "expected": "具备工作人员登录、账号追溯和退出能力",
+      "observed": {
+        "implemented": false
+      },
+      "passed": false
+    },
+    {
+      "id": "T21",
+      "name": "退出及旧会话失效",
+      "expected": "具备工作人员登录、账号追溯和退出能力",
+      "observed": {
+        "implemented": false
       },
       "passed": false
     }

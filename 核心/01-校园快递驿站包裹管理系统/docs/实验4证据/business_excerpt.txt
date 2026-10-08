@@ -1,0 +1,12 @@
+2026-10-08 11:37:21,953 INFO operation=logout outcome=success user_id=1
+2026-10-08 11:43:27,698 INFO operation=login outcome=success user_id=1
+2026-10-08 11:44:25,034 INFO operation=login outcome=success user_id=1
+2026-10-08 11:44:27,735 INFO operation=inbound outcome=success package_id=6 operator='exp4reviewer'
+2026-10-08 11:44:28,918 WARNING operation=pickup outcome=rejected error_type=OperationalError error_code=1644
+2026-10-08 11:44:29,485 INFO operation=pickup outcome=success package_id=6 operator='exp4reviewer'
+2026-10-08 11:44:29,725 INFO operation=logout outcome=success user_id=1
+2026-10-08 11:45:40,101 INFO operation=login outcome=success user_id=1
+2026-10-08 11:45:42,748 INFO operation=inbound outcome=success package_id=7 operator='exp4reviewer'
+2026-10-08 11:45:43,921 WARNING operation=pickup outcome=rejected error_type=OperationalError error_code=1644
+2026-10-08 11:45:44,174 INFO operation=pickup outcome=success package_id=7 operator='exp4reviewer'
+2026-10-08 11:45:44,375 INFO operation=logout outcome=success user_id=1

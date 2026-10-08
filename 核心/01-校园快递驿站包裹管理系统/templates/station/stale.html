@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load station_filters %}
+
+{% block content %}
+<section class="action-band action-band-rich">
+  <div class="action-copy">
+    <span class="action-icon"><svg class="icon"><use href="#icon-clock"></use></svg></span>
+    <div><strong>滞留风险扫描</strong><p>按数据库规则识别超期包裹，扫描本身不会自动执行退回。</p></div>
+  </div>
+  <div class="action-side">
+    {% if scan_result %}<span class="scan-result">本次标记 {{ scan_result.marked_stale_count }} 件</span>{% endif %}
+    <form method="post" data-submit-form>
+      {% csrf_token %}<input type="hidden" name="action" value="scan">
+      <button class="primary-button" type="submit" data-submit-text="正在扫描…"><svg class="icon"><use href="#icon-refresh"></use></svg>扫描滞留件</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-title panel-title-wrap">
+    <div><span class="panel-index">01</span><div><h2>滞留与待退回</h2><p>退回必须由工作人员核对包裹后确认</p></div></div>
+    <label class="table-search"><svg class="icon"><use href="#icon-search"></use></svg><span class="sr-only">筛选滞留包裹</span><input type="search" placeholder="查用户、公司或库位" data-table-search data-table-target="stale-table"></label>
+  </div>
+  <div class="table-wrap">
+    <table id="stale-table">
+      <thead><tr><th>运单号</th><th>用户</th><th>手机号</th><th>公司</th><th>库位</th><th>取件码</th><th>天数</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for row in pending %}
+          <tr>
+            <td class="mono">{{ row.tracking_no|mask_tracking }}</td>
+            <td><strong>{{ row.user_name }}</strong></td>
+            <td class="mono">{{ row.phone|mask_phone }}</td>
+            <td>{{ row.company_name }}</td>
+            <td><span class="shelf-tag">{{ row.shelf_code }}</span></td>
+            <td><code>{{ row.pickup_code|mask_pickup_code }}</code></td>
+            <td><strong>{{ row.retention_days }}</strong> 天</td>
+            <td><span class="status" data-tone="{{ row.package_status|status_tone }}">{{ row.package_status|status_label }}</span></td>
+            <td>
+              {% if row.package_status == 'STALE' or row.package_status == 'RETURN_PENDING' %}
+                <form method="post" class="inline-form" data-confirm data-confirm-title="确认该包裹已经完成退回？" data-confirm-message="确认后包裹状态将更新为已退回，并同步退回通知状态。">
+                  {% csrf_token %}<input type="hidden" name="action" value="returned"><input type="hidden" name="package_id" value="{{ row.package_id }}">
+                  <button class="small-button danger-soft" type="submit">确认退回</button>
+                </form>
+              {% else %}<span class="quiet-text">继续观察</span>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9"><div class="table-empty">暂无滞留风险包裹</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-title panel-title-wrap">
+    <div><span class="panel-index">02</span><div><h2>退回通知</h2><p>保留退回原因与处理时间，便于后续追溯</p></div></div>
+    <label class="table-search"><svg class="icon"><use href="#icon-search"></use></svg><span class="sr-only">筛选退回通知</span><input type="search" placeholder="查通知号、公司或原因" data-table-search data-table-target="return-table"></label>
+  </div>
+  <div class="table-wrap">
+    <table id="return-table">
+      <thead><tr><th>通知号</th><th>包裹 ID</th><th>公司</th><th>运单号</th><th>原因</th><th>状态</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for row in notices %}
+          <tr>
+            <td class="mono">{{ row.notice_no }}</td><td class="mono">#{{ row.package_id }}</td><td>{{ row.company_name }}</td>
+            <td class="mono">{{ row.tracking_no|mask_tracking }}</td><td class="wide-cell">{{ row.reason }}</td>
+            <td><span class="status" data-tone="{{ row.notice_status|status_tone }}">{{ row.notice_status|status_label }}</span></td><td>{{ row.created_at|date:"m-d H:i" }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="7"><div class="table-empty">暂无退回通知</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

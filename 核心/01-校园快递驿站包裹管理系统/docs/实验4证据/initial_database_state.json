@@ -1,0 +1,84 @@
+{
+  "packages": [
+    {
+      "package_id": 1,
+      "tracking_no": "SFEXP420261008001",
+      "status": "PICKED_UP",
+      "pickup_code": "A-01-01-0001",
+      "shelf_id": 1
+    },
+    {
+      "package_id": 3,
+      "tracking_no": "SFEXP420261008003",
+      "status": "IN_STOCK",
+      "pickup_code": "A-01-01-0002",
+      "shelf_id": 1
+    },
+    {
+      "package_id": 4,
+      "tracking_no": "SFEXP420261008004",
+      "status": "PICKED_UP",
+      "pickup_code": "A-01-01-0003",
+      "shelf_id": 1
+    },
+    {
+      "package_id": 5,
+      "tracking_no": "SFEXP420261008005",
+      "status": "IN_STOCK",
+      "pickup_code": "A-01-01-0004",
+      "shelf_id": 1
+    }
+  ],
+  "pickup_records": [
+    {
+      "package_id": 4,
+      "verification_type": "PICKUP_CODE",
+      "is_proxy": 0,
+      "operator_name": "实验4测试员"
+    },
+    {
+      "package_id": 1,
+      "verification_type": "PICKUP_CODE",
+      "is_proxy": 0,
+      "operator_name": "实验4测试员"
+    }
+  ],
+  "inventory_logs": [
+    {
+      "package_id": 1,
+      "operation_type": "INBOUND",
+      "quantity_change": 1,
+      "operation_time": "2026-10-08 11:34:18"
+    },
+    {
+      "package_id": 3,
+      "operation_type": "INBOUND",
+      "quantity_change": 1,
+      "operation_time": "2026-10-08 11:34:18"
+    },
+    {
+      "package_id": 4,
+      "operation_type": "INBOUND",
+      "quantity_change": 1,
+      "operation_time": "2026-10-08 11:34:19"
+    },
+    {
+      "package_id": 4,
+      "operation_type": "OUTBOUND_PICKUP",
+      "quantity_change": -1,
+      "operation_time": "2026-10-08 11:34:19"
+    },
+    {
+      "package_id": 1,
+      "operation_type": "OUTBOUND_PICKUP",
+      "quantity_change": -1,
+      "operation_time": "2026-10-08 11:34:19"
+    },
+    {
+      "package_id": 5,
+      "operation_type": "INBOUND",
+      "quantity_change": 1,
+      "operation_time": "2026-10-08 11:34:19"
+    }
+  ]
+}

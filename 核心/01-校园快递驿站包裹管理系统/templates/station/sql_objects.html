@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid two">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>SQL 脚本</h2>
+    </div>
+    <div class="script-list">
+      {% for row in scripts %}
+        <div class="script-item">
+          <strong>{{ row.name }}</strong>
+          <span>{{ row.role }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <h2>表与视图</h2>
+    </div>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr><th>名称</th><th>类型</th></tr>
+        </thead>
+        <tbody>
+          {% for row in tables %}
+            <tr>
+              <td>{{ row.table_name }}</td>
+              <td><span class="status">{{ row.table_type }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted center">暂无表对象</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="content-grid two">
+  <article class="panel">
+    <div class="panel-title">
+      <h2>过程与函数</h2>
+    </div>
+    <div class="object-columns">
+      <div>
+        <h3>存储过程</h3>
+        {% for row in procedures %}
+          <span class="object-pill">{{ row.Name }}</span>
+        {% empty %}
+          <span class="muted">暂无存储过程</span>
+        {% endfor %}
+      </div>
+      <div>
+        <h3>函数</h3>
+        {% for row in functions %}
+          <span class="object-pill">{{ row.Name }}</span>
+        {% empty %}
+          <span class="muted">暂无函数</span>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title">
+      <h2>触发器</h2>
+    </div>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr><th>名称</th><th>时机</th><th>事件</th><th>表</th></tr>
+        </thead>
+        <tbody>
+          {% for row in triggers %}
+            <tr>
+              <td>{{ row.Trigger }}</td>
+              <td>{{ row.Timing }}</td>
+              <td>{{ row.Event }}</td>
+              <td>{{ row.Table }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted center">暂无触发器</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>packages 索引</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>索引名</th><th>字段</th><th>唯一</th><th>顺序</th></tr>
+      </thead>
+      <tbody>
+        {% for row in package_indexes %}
+          <tr>
+            <td>{{ row.Key_name }}</td>
+            <td>{{ row.Column_name }}</td>
+            <td>{% if row.Non_unique == 0 %}是{% else %}否{% endif %}</td>
+            <td>{{ row.Seq_in_index }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted center">暂无索引信息</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

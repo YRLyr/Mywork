@@ -1,0 +1,135 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18352f">
+  <title>{{ title }} - 校园快递驿站包裹管理系统</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="page-{{ active }}">
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m4 7.5 8-4 8 4v9l-8 4-8-4zM4 7.5l8 4 8-4M12 11.5v9M8 5.5l8 4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4zM12 9v4M12 17h.01"/></symbol>
+    <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6.1 8.5A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 11.9-1.5"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6zM9 12l2 2 4-4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="主导航">
+      <a class="brand" href="{% url 'station:dashboard' %}">
+        <span class="brand-mark" aria-hidden="true"><span>驿</span></span>
+        <span class="brand-copy">
+          <strong>校园快递驿站</strong>
+          <small>包裹管理系统</small>
+        </span>
+      </a>
+
+      <nav class="nav-list">
+        <p class="nav-caption">运营中心</p>
+        <a class="{% if active == 'dashboard' %}is-active{% endif %}" {% if active == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'station:dashboard' %}">
+          <svg class="icon"><use href="#icon-grid"></use></svg><span>工作台</span>
+        </a>
+
+        <p class="nav-caption">日常作业</p>
+        <a class="{% if active == 'inbound' %}is-active{% endif %}" {% if active == 'inbound' %}aria-current="page"{% endif %} href="{% url 'station:inbound' %}">
+          <svg class="icon"><use href="#icon-box"></use></svg><span>包裹入库</span><small>核心</small>
+        </a>
+        <a class="{% if active == 'pickup' %}is-active{% endif %}" {% if active == 'pickup' %}aria-current="page"{% endif %} href="{% url 'station:pickup' %}">
+          <svg class="icon"><use href="#icon-check"></use></svg><span>取件出库</span><small>核心</small>
+        </a>
+        <a class="{% if active == 'shipments' %}is-active{% endif %}" {% if active == 'shipments' %}aria-current="page"{% endif %} href="{% url 'station:shipments' %}">
+          <svg class="icon"><use href="#icon-truck"></use></svg><span>寄件交接</span>
+        </a>
+
+        <p class="nav-caption">异常与分析</p>
+        <a class="{% if active == 'stale' %}is-active{% endif %}" {% if active == 'stale' %}aria-current="page"{% endif %} href="{% url 'station:stale' %}">
+          <svg class="icon"><use href="#icon-clock"></use></svg><span>滞留退回</span>
+        </a>
+        <a class="{% if active == 'issues' %}is-active{% endif %}" {% if active == 'issues' %}aria-current="page"{% endif %} href="{% url 'station:issues' %}">
+          <svg class="icon"><use href="#icon-alert"></use></svg><span>问题件</span>
+        </a>
+        <a class="{% if active == 'stats' %}is-active{% endif %}" {% if active == 'stats' %}aria-current="page"{% endif %} href="{% url 'station:stats' %}">
+          <svg class="icon"><use href="#icon-chart"></use></svg><span>数据统计</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="live-dot" aria-hidden="true"></span>
+        <div><strong>测试修订版</strong><small>本机业务数据库</small></div>
+      </div>
+    </aside>
+
+    <button class="sidebar-scrim" type="button" data-nav-close aria-label="关闭导航"></button>
+
+    <main class="main" id="main-content">
+      <header class="topbar">
+        <div class="title-row">
+          <button class="icon-button mobile-menu" type="button" data-nav-open aria-label="打开导航" aria-controls="app-sidebar">
+            <svg class="icon"><use href="#icon-menu"></use></svg>
+          </button>
+          <div>
+            <p class="eyebrow">{{ page_kicker }}</p>
+            <h1>{{ title }}</h1>
+            <p class="page-description">{{ page_description }}</p>
+          </div>
+        </div>
+        <div class="top-actions" aria-label="快捷操作">
+          <span class="operator-label">{{ request.user.username }}</span>
+          <form method="post" action="{% url 'station:logout' %}" style="margin:0">
+            {% csrf_token %}
+            <button class="ghost-button" type="submit">退出登录</button>
+          </form>
+          <a class="ghost-button" href="{% url 'station:pickup' %}"><svg class="icon"><use href="#icon-check"></use></svg>取件核验</a>
+          <a class="primary-button" href="{% url 'station:inbound' %}"><svg class="icon"><use href="#icon-box"></use></svg>包裹入库</a>
+        </div>
+      </header>
+
+      {% if messages %}
+        <section class="message-stack" aria-live="polite">
+          {% for message in messages %}
+            <div class="message {{ message.tags }}">
+              <span class="message-mark" aria-hidden="true">{% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}!{% else %}i{% endif %}</span>
+              <span>{{ message }}</span>
+              <button type="button" data-dismiss-message aria-label="关闭提示"><svg class="icon"><use href="#icon-close"></use></svg></button>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <div class="page-content">
+        {% block content %}{% endblock %}
+      </div>
+
+      <footer class="app-footer">
+        <span>校园快递驿站包裹管理系统 · 测试修订版</span>
+        <span data-current-date></span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="confirm-dialog" data-confirm-dialog>
+    <div class="confirm-icon"><svg class="icon"><use href="#icon-alert"></use></svg></div>
+    <h2 data-confirm-title>确认执行此操作？</h2>
+    <p data-confirm-message>请核对信息后继续。</p>
+    <div class="dialog-actions">
+      <button class="ghost-button" type="button" data-confirm-cancel>取消</button>
+      <button class="danger-button" type="button" data-confirm-accept>确认执行</button>
+    </div>
+  </dialog>
+
+  <script src="{% static 'js/api.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

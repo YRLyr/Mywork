@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load station_filters %}
+
+{% block content %}
+<section class="workflow-banner">
+  <div class="workflow-step is-current"><span>1</span><div><strong>定位包裹</strong><small>输入取件码与联系方式</small></div></div>
+  <i></i>
+  <div class="workflow-step"><span>2</span><div><strong>人工核验</strong><small>本人或代取身份确认</small></div></div>
+  <i></i>
+  <div class="workflow-step"><span>3</span><div><strong>确认出库</strong><small>记录操作并释放库位</small></div></div>
+</section>
+
+<section class="content-grid form-and-result">
+  <article class="panel form-panel">
+    <div class="panel-title">
+      <div><span class="panel-index">01</span><div><h2>取件核验</h2><p>身份确认项需由工作人员现场勾选</p></div></div>
+    </div>
+    <form method="post" class="form-grid" data-proxy-form data-submit-form>
+      {% csrf_token %}
+      <label class="span-2">
+        <span class="field-label">取件码 <em>必填</em></span>
+        <input name="pickup_code" required autofocus autocomplete="off" value="{{ form.pickup_code|default:'' }}" placeholder="例如 A-01-02-0156">
+        <small class="field-hint">系统会同时检查取件码、包裹状态与核验信息。</small>
+      </label>
+      <label>
+        <span class="field-label">取件人手机号</span>
+        <input name="actual_user_phone" type="tel" inputmode="numeric" maxlength="11" pattern="1[0-9]{10}" value="{{ form.actual_user_phone|default:'' }}" placeholder="用于辅助核对">
+      </label>
+      <label>
+        <span class="field-label">核验方式</span>
+        <select name="verification_type">
+          <option value="PICKUP_CODE" {% if form.verification_type == 'PICKUP_CODE' or not form.verification_type %}selected{% endif %}>取件码</option>
+          <option value="ID_CARD" {% if form.verification_type == 'ID_CARD' %}selected{% endif %}>身份证</option>
+          <option value="PHONE" {% if form.verification_type == 'PHONE' %}selected{% endif %}>手机号</option>
+        </select>
+      </label>
+      <label class="check-card span-2">
+        <input type="checkbox" name="verified_recipient_identity" value="1" {% if form.verified_recipient_identity == '1' %}checked{% endif %}>
+        <span><strong>已现场核验收件人身份</strong><small>这是出库的人工确认点，不会默认勾选。</small></span>
+      </label>
+      <label class="check-card span-2 proxy-toggle-card">
+        <input type="checkbox" name="is_proxy" value="1" data-proxy-toggle {% if form.is_proxy == '1' %}checked{% endif %}>
+        <span><strong>由他人代取</strong><small>启用后需补充代取人信息并再次确认身份。</small></span>
+      </label>
+      <div class="proxy-fields" data-proxy-fields>
+        <div class="proxy-heading span-2"><span>代取资料</span><small>仅用于本次核验与操作追溯</small></div>
+        <label><span class="field-label">代取人 <em>必填</em></span><input name="proxy_name" maxlength="50" value="{{ form.proxy_name|default:'' }}"></label>
+        <label><span class="field-label">代取人手机号 <em>必填</em></span><input name="proxy_phone" type="tel" inputmode="numeric" maxlength="11" pattern="1[0-9]{10}" value="{{ form.proxy_phone|default:'' }}"></label>
+        <label class="span-2"><span class="field-label">代取人证件号 <em>必填</em></span><input name="proxy_id_card_no" maxlength="18" value="{{ form.proxy_id_card_no|default:'' }}"></label>
+        <label class="check-card span-2"><input type="checkbox" name="verified_proxy_identity" value="1" {% if form.verified_proxy_identity == '1' %}checked{% endif %}><span><strong>已现场核验代取人身份</strong><small>资料完整后仍需人工确认。</small></span></label>
+      </div>
+      <label class="span-2"><span class="field-label">操作员</span><input name="operator_name" maxlength="50" value="{{ request.user.username }}" readonly aria-readonly="true"><small class="field-hint">以当前登录账号记录操作。</small></label>
+      <div class="form-actions span-2">
+        <button class="soft-button" type="reset">清空重填</button>
+        <button class="primary-button" type="submit" data-submit-text="正在核验出库…"><svg class="icon"><use href="#icon-check"></use></svg>确认出库</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel result-panel {% if result %}has-result{% endif %}">
+    <div class="panel-title">
+      <div><span class="panel-index">02</span><div><h2>出库结果</h2><p>失败时包裹与库位状态保持不变</p></div></div>
+    </div>
+    {% if result %}
+      <div class="result-success"><span>✓</span><div><strong>包裹已完成出库</strong><small>取件记录已保存，原库位已释放</small></div></div>
+      <dl class="result-list">
+        <div><dt>包裹 ID</dt><dd class="mono">#{{ result.package_id }}</dd></div>
+        <div><dt>运单号</dt><dd class="mono">{{ result.tracking_no|mask_tracking }}</dd></div>
+        <div><dt>取件码</dt><dd><code data-sensitive data-value="{{ result.pickup_code }}">{{ result.pickup_code|mask_pickup_code }}</code><button class="reveal-button" type="button" data-reveal>显示</button></dd></div>
+        <div><dt>包裹状态</dt><dd><span class="status" data-tone="{{ result.status|status_tone }}">{{ result.status|status_label }}</span></dd></div>
+        <div><dt>出库时间</dt><dd>{{ result.outbound_time|date:"Y-m-d H:i" }}</dd></div>
+        <div><dt>取件耗时</dt><dd>{{ result.pickup_duration_minutes }} 分钟</dd></div>
+        <div><dt>取件方式</dt><dd>{% if result.is_proxy %}他人代取{% else %}本人取件{% endif %}</dd></div>
+        <div><dt>操作员</dt><dd>{{ result.operator_name }}</dd></div>
+      </dl>
+    {% else %}
+      <div class="empty-state verify-empty">
+        <div class="empty-check" aria-hidden="true"><svg class="icon"><use href="#icon-shield"></use></svg></div>
+        <strong>等待身份核验</strong>
+        <p>取件码或身份信息无效时，系统会拒绝出库。</p>
+      </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title panel-title-wrap">
+    <div><span class="panel-index">03</span><div><h2>待取包裹</h2><p>先筛选定位，再开始取件核验</p></div></div>
+    <label class="table-search"><svg class="icon"><use href="#icon-search"></use></svg><span class="sr-only">筛选待取包裹</span><input type="search" placeholder="查用户、公司或库位" data-table-search data-table-target="pickup-table"></label>
+  </div>
+  <div class="table-wrap">
+    <table id="pickup-table">
+      <thead><tr><th>用户</th><th>手机号</th><th>运单号</th><th>公司</th><th>取件码</th><th>库位</th><th>滞留天数</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in pending %}
+          <tr>
+            <td><strong>{{ row.user_name }}</strong></td>
+            <td class="mono">{{ row.phone|mask_phone }}</td>
+            <td class="mono">{{ row.tracking_no|mask_tracking }}</td>
+            <td>{{ row.company_name }}</td>
+            <td><code>{{ row.pickup_code|mask_pickup_code }}</code></td>
+            <td><span class="shelf-tag">{{ row.shelf_code }}</span></td>
+            <td>{{ row.retention_days }} 天</td>
+            <td><span class="status" data-tone="{{ row.retention_status|status_tone }}">{{ row.retention_status|status_label }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8"><div class="table-empty">暂无待取包裹</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load station_filters %}
+
+{% block content %}
+<section class="workflow-banner">
+  <div class="workflow-step is-current"><span>1</span><div><strong>登记运单</strong><small>录入包裹与收件信息</small></div></div>
+  <i></i>
+  <div class="workflow-step"><span>2</span><div><strong>系统分配</strong><small>识别公司与可用库位</small></div></div>
+  <i></i>
+  <div class="workflow-step"><span>3</span><div><strong>完成入库</strong><small>生成取件码与通知任务</small></div></div>
+</section>
+
+<section class="content-grid form-and-result">
+  <article class="panel form-panel">
+    <div class="panel-title">
+      <div><span class="panel-index">01</span><div><h2>入库扫描</h2><p>带“必填”的信息需要完整录入</p></div></div>
+    </div>
+    <form method="post" class="form-grid" data-submit-form>
+      {% csrf_token %}
+      <label class="span-2">
+        <span class="field-label">快递单号 <em>必填</em></span>
+        <input name="tracking_no" required autofocus autocomplete="off" value="{{ form.tracking_no|default:'' }}" placeholder="扫描或输入运单号，系统按规则识别公司">
+        <small class="field-hint">运单号不可重复，识别失败时请核对后重新录入。</small>
+      </label>
+      <label>
+        <span class="field-label">收件人 <em>必填</em></span>
+        <input name="recipient_name" required maxlength="50" autocomplete="name" value="{{ form.recipient_name|default:'' }}" placeholder="输入姓名">
+      </label>
+      <label>
+        <span class="field-label">收件手机号 <em>必填</em></span>
+        <input name="recipient_phone" type="tel" inputmode="numeric" required maxlength="11" pattern="1[0-9]{10}" autocomplete="tel" value="{{ form.recipient_phone|default:'' }}" placeholder="11 位手机号">
+      </label>
+      <label>
+        <span class="field-label">寄件人</span>
+        <input name="sender_name" maxlength="50" value="{{ form.sender_name|default:'' }}" placeholder="可选">
+      </label>
+      <label>
+        <span class="field-label">寄件手机号</span>
+        <input name="sender_phone" type="tel" inputmode="numeric" maxlength="11" pattern="1[0-9]{10}" value="{{ form.sender_phone|default:'' }}" placeholder="可选，11 位手机号">
+      </label>
+      <label class="span-2">
+        <span class="field-label">操作员</span>
+        <input name="operator_name" maxlength="50" value="{{ request.user.username }}" readonly aria-readonly="true">
+        <small class="field-hint">以当前登录账号记录操作。</small>
+      </label>
+      <div class="form-actions span-2">
+        <button class="soft-button" type="reset">清空重填</button>
+        <button class="primary-button" type="submit" data-submit-text="正在分配库位…"><svg class="icon"><use href="#icon-box"></use></svg>确认入库</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel result-panel {% if result %}has-result{% endif %}">
+    <div class="panel-title">
+      <div><span class="panel-index">02</span><div><h2>入库结果</h2><p>成功后请核对库位与取件码</p></div></div>
+    </div>
+    {% if result %}
+      <div class="result-success"><span>✓</span><div><strong>包裹已完成入库</strong><small>库存与通知任务已同步更新</small></div></div>
+      <dl class="result-list">
+        <div><dt>包裹 ID</dt><dd class="mono">#{{ result.package_id }}</dd></div>
+        <div><dt>快递公司</dt><dd>{{ result.company_name }}</dd></div>
+        <div><dt>运单号</dt><dd class="mono">{{ result.tracking_no|mask_tracking }}</dd></div>
+        <div><dt>收件人</dt><dd>{{ result.recipient_name }}</dd></div>
+        <div><dt>分配库位</dt><dd><span class="shelf-tag large">{{ result.shelf_code }}</span></dd></div>
+        <div class="highlight"><dt>取件码</dt><dd><code data-sensitive data-value="{{ result.pickup_code }}">{{ result.pickup_code|mask_pickup_code }}</code><button class="reveal-button" type="button" data-reveal>显示</button></dd></div>
+        <div><dt>包裹状态</dt><dd><span class="status" data-tone="{{ result.status|status_tone }}">{{ result.status|status_label }}</span></dd></div>
+        <div><dt>入库时间</dt><dd>{{ result.inbound_time|date:"Y-m-d H:i" }}</dd></div>
+      </dl>
+    {% else %}
+      <div class="empty-state parcel-empty">
+        <div class="empty-parcel" aria-hidden="true"><span></span></div>
+        <strong>等待包裹信息</strong>
+        <p>提交成功后，库位、取件码和状态会显示在这里。</p>
+      </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-title panel-title-wrap">
+    <div><span class="panel-index">03</span><div><h2>最近入库记录</h2><p>手机号、运单号和取件码默认遮蔽</p></div></div>
+    <label class="table-search"><svg class="icon"><use href="#icon-search"></use></svg><span class="sr-only">筛选入库记录</span><input type="search" placeholder="查公司、收件人或库位" data-table-search data-table-target="inbound-table"></label>
+  </div>
+  <div class="table-wrap">
+    <table id="inbound-table">
+      <thead><tr><th>ID</th><th>运单号</th><th>公司</th><th>收件人</th><th>手机号</th><th>库位</th><th>取件码</th><th>状态</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for row in recent %}
+          <tr>
+            <td class="mono">#{{ row.package_id }}</td>
+            <td class="mono">{{ row.tracking_no|mask_tracking }}</td>
+            <td>{{ row.company_name }}</td>
+            <td><strong>{{ row.recipient_name }}</strong></td>
+            <td class="mono">{{ row.recipient_phone|mask_phone }}</td>
+            <td><span class="shelf-tag">{{ row.shelf_code }}</span></td>
+            <td><code>{{ row.pickup_code|mask_pickup_code }}</code></td>
+            <td><span class="status" data-tone="{{ row.status|status_tone }}">{{ row.status|status_label }}</span></td>
+            <td>{{ row.inbound_time|date:"m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9"><div class="table-empty">暂无入库记录</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
