@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="content-grid form-and-result">
+  <article class="panel form-panel">
+    <div class="panel-title"><div><span class="panel-index">01</span><div><h2>说说遇到的情况</h2><p>只描述异常现象，不填写个人资料</p></div></div></div>
+    <form method="post" class="form-grid" data-submit-form>
+      {% csrf_token %}
+      <label class="span-2"><span class="field-label">问题描述 <em>必填</em></span><textarea name="question" required maxlength="1200" rows="7" placeholder="例如：外包装破损，内容物有裂纹，应该如何登记？">{{ question }}</textarea><small class="field-hint">请移除姓名、联系方式、地址、证件、取件码和运单号。不要上传面单。</small></label>
+      <div class="form-actions span-2"><button class="soft-button" type="reset">清空</button><button class="primary-button" type="submit" data-submit-text="正在查阅…">查阅处理建议</button></div>
+    </form>
+    {% if missing %}<div class="privacy-note"><svg class="icon"><use href="#icon-clock"></use></svg><p><strong>模型暂未接通</strong><span>本机配置补齐后即可使用。现在提交可以查看关键词检索资料，尚不能生成模型回答。</span></p></div>{% endif %}
+  </article>
+  <article class="panel process-panel">
+    <div class="panel-title"><div><span class="panel-index">02</span><div><h2>处理建议</h2><p>建议与正式处理分别记录</p></div></div></div>
+    {% if result %}
+      <div role="status" aria-live="polite"><p>{{ result.message }}</p></div>
+      {% if result.answer %}
+        {% if result.answer.suggested_type != 'NONE' %}<p><strong>候选分类：</strong>{{ result.answer.suggested_type }}</p>{% endif %}
+        {% if result.answer.missing_information %}<h3>需要补充</h3><ul>{% for item in result.answer.missing_information %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+        {% if result.answer.citations %}<h3>回答出处</h3>{% for cite in result.answer.citations %}<blockquote><strong>{{ cite.source_id }}</strong><p>{{ cite.quote }}</p></blockquote>{% endfor %}{% endif %}
+      {% endif %}
+    {% else %}
+      <div class="empty-state"><h3>从一段客观描述开始</h3><p>破损、错分、面单无法辨认，都可以先查阅对应说明。资料不够时会提示补充。</p></div>
+    {% endif %}
+    <div class="privacy-note"><svg class="icon"><use href="#icon-shield"></use></svg><p><strong>由工作人员确认</strong><span>本项目演示建议不等于学校或快递公司制度，不自动登记、判责、赔付或出库。</span></p></div>
+    <a class="ghost-button" href="{% url 'station:issues' %}">核对后前往问题件登记 <svg class="icon"><use href="#icon-arrow"></use></svg></a>
+  </article>
+</section>
+{% if result.ranked %}
+<section class="panel">
+  <div class="panel-title"><div><span class="panel-index">03</span><div><h2>本次检索资料</h2><p>排序不等于相关性；请核对原文是否支持建议</p></div></div></div>
+  {% for item in result.ranked %}
+  <details style="border-bottom:1px solid var(--line);padding:16px 0" {% if forloop.first %}open{% endif %}>
+    <summary><strong>{{ item.id }} · {{ item.heading }}</strong> <span class="field-hint">相关分数 {{ item.score }}</span></summary>
+    <p style="margin:12px 0">{{ item.text }}</p><p class="field-hint">{{ item.title }} · {{ item.version }}<br>来源：{{ item.origin }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

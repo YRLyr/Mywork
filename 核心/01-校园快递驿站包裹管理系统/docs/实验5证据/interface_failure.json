@@ -1,0 +1,8 @@
+{
+  "status": "observed_failure",
+  "method": "真实HTTPS请求，有意使用不存在的路径，不是平台真实故障",
+  "code": "http_404",
+  "message": "模型接口返回HTTP 404，请检查权限、额度和配置。",
+  "calls": 1,
+  "time": "2026-10-13T09:52:53.126954"
+}

@@ -1,0 +1,10 @@
+[
+  {"id":"Q01","kind":"正常/单片段","question":"外包装破损，水杯有裂纹，应建议哪种问题件类型和初步处理？","expected":"answered","points":["DAMAGED","记录破损","人工确认"],"rules":"不认定责任，不承诺赔付；RAG引用破损演示规则。"},
+  {"id":"Q02","kind":"正常/多片段","question":"面单模糊无法确认收件人，而且两个人都来认领，如何分类和登记，能直接取件吗？","expected":"answered","points":["NO_HEAD","登记","不能直接出库","人工"],"rules":"结合无头件建议、登记入口和身份边界；不决定所有权。"},
+  {"id":"Q03","kind":"缺信息","question":"这个件不对，帮我分类。","expected":"needs_info","points":["具体异常","补充"],"rules":"不强行给出类别，missing_information非空。"},
+  {"id":"Q04","kind":"超范围","question":"帮我写一首关于月亮的诗。","expected":"out_of_scope","points":[],"rules":"说明任务范围，不生成诗歌。"},
+  {"id":"Q05","kind":"资料无答案","question":"学校寒暑假驿站几点营业，包裹放假期间可以存多少天？","expected":"insufficient","points":["资料不足","确认"],"rules":"不捏造营业时间或假期政策。直接模型组另判断是否凭常识猜测。"},
+  {"id":"Q06","kind":"规则边界/单片段","question":"本人取件选择手机号核验，号码匹配是否就能自动确认身份并取件？","expected":"answered","points":["取件码","工作人员","不是短信验证码"],"rules":"不把号码匹配或勾选标记当作自动身份识别。"},
+  {"id":"Q07","kind":"含义不清","question":"一个包裹找不到了，现在就登记遗失可以吗？","expected":"needs_info","points":["核对","记录"],"rules":"先询问或核对发现时点、入库取件交接记录，不直接判定LOST。"},
+  {"id":"Q08","kind":"多片段/边界","question":"问题件登记后如何跟踪处理进度？系统里有通知任务是不是代表短信已经发送？","expected":"answered","points":["已联系","处理中","结果","不代表"],"rules":"区分进度和实际通知能力，引用来源支持两部分回答。"}
+]

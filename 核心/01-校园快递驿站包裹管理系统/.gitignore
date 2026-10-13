@@ -1,4 +1,6 @@
 .env
+.env.exp5
+runtime/
 __pycache__/
 *.pyc
 local_django.sqlite3

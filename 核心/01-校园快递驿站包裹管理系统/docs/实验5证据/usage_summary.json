@@ -1,0 +1,16 @@
+{
+  "llm_requests": 12,
+  "embedding_requests": 10,
+  "controlled_http_failure_requests": 1,
+  "llm_input_tokens": 7024,
+  "llm_output_tokens": 1723,
+  "embedding_tokens": 993,
+  "model_output_limit": 420,
+  "cost_estimate_source": "用户提供的价格截图：LLM输入1.6至4.8、输出6.4至19.2元/百万Token；Embedding 0.125元/百万Token。范围估算，未读取实际账单。",
+  "gross_cost_estimate_cny_range": [
+    0.022389725000000003,
+    0.06692092499999999
+  ],
+  "actual_cash_charge_cny": null,
+  "free_quota_settings": "用户确认已处理免费额度设置，实际抵扣与现金收费以平台账单为准"
+}

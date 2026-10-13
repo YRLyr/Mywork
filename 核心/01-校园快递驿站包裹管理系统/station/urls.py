@@ -1,11 +1,13 @@
 from django.urls import path
 
-from . import auth, views
+from . import auth, views, rag_views
 
 
 app_name = "station"
 
 urlpatterns = [
+    path("assistant/", rag_views.assistant, name="assistant"),
+    path("api/assistant/answer/", rag_views.answer_api, name="assistant_answer"),
     path("login/", auth.login_view, name="login"),
     path("logout/", auth.logout_view, name="logout"),
     path("", views.dashboard, name="dashboard"),

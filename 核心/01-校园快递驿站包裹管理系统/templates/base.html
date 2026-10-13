@@ -60,6 +60,9 @@
         <a class="{% if active == 'issues' %}is-active{% endif %}" {% if active == 'issues' %}aria-current="page"{% endif %} href="{% url 'station:issues' %}">
           <svg class="icon"><use href="#icon-alert"></use></svg><span>问题件</span>
         </a>
+        <a class="{% if active == 'assistant' %}is-active{% endif %}" {% if active == 'assistant' %}aria-current="page"{% endif %} href="{% url 'station:assistant' %}">
+          <svg class="icon"><use href="#icon-search"></use></svg><span>问题件助手</span>
+        </a>
         <a class="{% if active == 'stats' %}is-active{% endif %}" {% if active == 'stats' %}aria-current="page"{% endif %} href="{% url 'station:stats' %}">
           <svg class="icon"><use href="#icon-chart"></use></svg><span>数据统计</span>
         </a>

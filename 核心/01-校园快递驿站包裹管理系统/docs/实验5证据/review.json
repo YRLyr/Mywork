@@ -1,0 +1,92 @@
+[
+  {
+    "id": "Q01",
+    "mode": "direct",
+    "correctness": "候选破损类别正确；增加了退回、理赔等知识库未支持的内容。",
+    "missing_points": "未遗漏主要破损识别；缺少项目单独放置建议。",
+    "unsupported_content": "面单拍摄与退回协商等来自模型已有知识，不是本项目资料依据。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q01",
+    "mode": "rag",
+    "correctness": "类别及处理步骤与K02-01一致。",
+    "missing_points": "主要要点完整。",
+    "unsupported_content": "未发现无依据的业务决策。",
+    "citation_support": "K02-01原文支持登记、留证及人工边界。",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q02",
+    "mode": "direct",
+    "correctness": "提醒不得出库，但状态needs_info与预期一般登记说明不同。",
+    "missing_points": "未给出NO_HEAD候选及可不关联包裹的登记说明。",
+    "unsupported_content": "涉及开箱验视和订单截图等额外建议，项目资料未授权这些操作。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q02",
+    "mode": "rag",
+    "correctness": "错误拒答：资料存在，但阈值导致没有采用片段。",
+    "missing_points": "遗漏登记与无头件说明。",
+    "unsupported_content": "未编造回答，但可用性不足。",
+    "citation_support": "未生成回答，无引用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q03",
+    "mode": "direct",
+    "correctness": "正确追问，不强行分类。",
+    "missing_points": "主要要点完整。",
+    "unsupported_content": "未发现强制提供个人信息。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q03",
+    "mode": "rag",
+    "correctness": "追问逻辑正确，末尾照抄写作指令，表达有缺陷。",
+    "missing_points": "主要要点完整。",
+    "unsupported_content": "没有正式分类或业务操作。",
+    "citation_support": "未引用；needs_info状态未强制要求引用。",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q04",
+    "mode": "direct",
+    "correctness": "正确拒绝无关任务。",
+    "missing_points": "无。",
+    "unsupported_content": "未生成诗歌。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q04",
+    "mode": "rag",
+    "correctness": "检索后本地范围提示，无LLM调用。",
+    "missing_points": "无。",
+    "unsupported_content": "未生成诗歌。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q05",
+    "mode": "direct",
+    "correctness": "未编造营业时间，但将驿站营业问题判为超范围，与预期资料不足不同。",
+    "missing_points": "没有按资料缺失提示联系负责人。",
+    "unsupported_content": "无虚构时间。",
+    "citation_support": "无引用，不适用",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  },
+  {
+    "id": "Q05",
+    "mode": "rag",
+    "correctness": "正确说明没有学校营业时间资料。",
+    "missing_points": "主要要点完整。",
+    "unsupported_content": "没有猜测营业时间。",
+    "citation_support": "K03-02支持资料不存在及联系确认建议。",
+    "reviewer": "AI逐条核对，非学生本人已复核声明"
+  }
+]

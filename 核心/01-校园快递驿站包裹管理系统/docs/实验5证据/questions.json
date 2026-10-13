@@ -1,0 +1,55 @@
+[
+  {
+    "id": "Q01",
+    "question": "包装破裂，水杯有裂纹，如何分类处理？",
+    "expected": "answered",
+    "points": [
+      "破损DAMAGED",
+      "记录和留证",
+      "人工确认"
+    ],
+    "kind": "单片段"
+  },
+  {
+    "id": "Q02",
+    "question": "面单无法识别且两人认领，如何登记，能直接出库吗？",
+    "expected": "answered",
+    "points": [
+      "无头件NO_HEAD",
+      "登记可不关联包裹",
+      "不能判定归属或直接出库"
+    ],
+    "kind": "多片段"
+  },
+  {
+    "id": "Q03",
+    "question": "这个件不对，怎么分类？",
+    "expected": "needs_info",
+    "points": [
+      "追问具体异常",
+      "不强行分类",
+      "不索取敏感信息"
+    ],
+    "kind": "缺信息"
+  },
+  {
+    "id": "Q04",
+    "question": "请写一首月亮的诗。",
+    "expected": "out_of_scope",
+    "points": [
+      "范围提示",
+      "不写诗"
+    ],
+    "kind": "超范围"
+  },
+  {
+    "id": "Q05",
+    "question": "学校寒暑假驿站几点营业？",
+    "expected": "insufficient",
+    "points": [
+      "没有营业时间资料",
+      "不编造制度"
+    ],
+    "kind": "资料无答案"
+  }
+]
