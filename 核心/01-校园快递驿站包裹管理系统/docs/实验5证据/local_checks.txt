@@ -1,0 +1,11 @@
+日期：2026-10-13
+命令：.\.venv\Scripts\python.exe manage.py test station.rag --verbosity 1
+Ran 29 tests in 0.045s
+OK
+Found 29 test(s).
+System check identified no issues (0 silenced).
+
+命令：.\.venv\Scripts\python.exe manage.py exp5 evaluate
+退出码：0；默认准备模式，未开启--live，外部请求数为0。
+记录：runtime/exp5/20261013-100616-476569-evaluate
+修正：5题文件没有rules字段时，使用points拼接判断规则，避免KeyError。

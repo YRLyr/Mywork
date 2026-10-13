@@ -70,7 +70,7 @@ class Command(BaseCommand):
                     for mode,version in modes:
                         # 每次构造独立消息，无历史，固定相同模型、温度、输出上限。
                         answer=run(q["question"],mode,version,config,provider,preview=not opts["live"])
-                        row={"id":q["id"],"question":q["question"],"kind":q["kind"],"expected":q["expected"],"points":q["points"],"rules":q["rules"],"result":answer}
+                        row={"id":q["id"],"question":q["question"],"kind":q["kind"],"expected":q["expected"],"points":q["points"],"rules":q.get("rules","；".join(q["points"])),"result":answer}
                         rows.append(row); save("results.json",rows)
                 with (folder/"human_review.csv").open("w",encoding="utf-8-sig",newline="") as handle:
                     fields=["编号","组别","Prompt","问题","期望","实际状态","回答","正确性","遗漏要点","无依据内容","引用支持结论","说明"]
@@ -81,7 +81,7 @@ class Command(BaseCommand):
             save("run_metadata.json",{"execution":"live_requested" if opts["live"] else "preparation_only",
                  "model":config.model,"embedding_model":config.embedding_model,"base_url":config.base_url,
                  "temperature":config.temperature,"max_tokens":config.max_tokens,"retrieval":config.retrieval,
-                 "min_similarity":config.min_similarity,"threshold_calibration":"尚待固定样例实测，初始值不是验证结论",
+                 "min_similarity":config.min_similarity,"threshold_calibration":"0.55主阈值；至少0.45且命中两个主题词可补选。仅经本次固定样例检查，非通用最优值",
                  "calls":provider.calls,"usage_records":provider.usage_records,
                  "budget_cny":os.getenv("EXP5_BUDGET_CNY") or None,
                  "estimated_cost_cny":estimate_cost(provider.usage_records,config) if provider.usage_records else None,
