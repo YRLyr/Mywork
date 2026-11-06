@@ -1,0 +1,21 @@
+test_bad_params_corrected (station.agent6.tests.AgentTests.test_bad_params_corrected) ... ok
+test_confirm_acceptance_writes (station.agent6.tests.AgentTests.test_confirm_acceptance_writes) ... ok
+test_confirm_denial_and_timeout_no_write (station.agent6.tests.AgentTests.test_confirm_denial_and_timeout_no_write) ... ok
+test_direct_tools_and_bad_parameter (station.agent6.tests.AgentTests.test_direct_tools_and_bad_parameter) ... ok
+test_export_unknown_is_never_retried (station.agent6.tests.AgentTests.test_export_unknown_is_never_retried) ... ok
+test_harness_tool_timeout_and_total (station.agent6.tests.AgentTests.test_harness_tool_timeout_and_total) ... ok
+test_model_timeout (station.agent6.tests.AgentTests.test_model_timeout) ... ok
+test_normal_feedback_and_success (station.agent6.tests.AgentTests.test_normal_feedback_and_success) ... ok
+test_real_worker_timeout (station.agent6.tests.AgentTests.test_real_worker_timeout) ... ok
+test_reject_fabricated_final (station.agent6.tests.AgentTests.test_reject_fabricated_final) ... ok
+test_steps_stop_loop (station.agent6.tests.AgentTests.test_steps_stop_loop) ... ok
+test_tool_exception_repair_limit (station.agent6.tests.AgentTests.test_tool_exception_repair_limit) ... ok
+test_unknown_tool_and_scope_no_execution (station.agent6.tests.AgentTests.test_unknown_tool_and_scope_no_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.389s
+
+OK
+Found 13 test(s).
+Skipping setup of unused database(s): default.
+System check identified no issues (0 silenced).
