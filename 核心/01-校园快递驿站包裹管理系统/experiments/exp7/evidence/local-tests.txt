@@ -1,0 +1,9 @@
+test_invalid_json_and_invalid_state_are_distinct (experiments.exp7.test_prototype.ResponseChecks.test_invalid_json_and_invalid_state_are_distinct) ... ok
+test_malformed_result_not_presented_as_a_suggestion (experiments.exp7.test_prototype.ResponseChecks.test_malformed_result_not_presented_as_a_suggestion) ... ok
+test_preprocess_rejects_identifying_numbers (experiments.exp7.test_prototype.ResponseChecks.test_preprocess_rejects_identifying_numbers) ... ok
+test_timeout_reports_model_stage (experiments.exp7.test_prototype.ResponseChecks.test_timeout_reports_model_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
