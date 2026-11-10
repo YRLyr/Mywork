@@ -1,0 +1,11 @@
+{
+  "model": "qwen3.7-plus",
+  "temperature": 0,
+  "max_tokens": 210,
+  "timeout": 18,
+  "max_cases": 12,
+  "max_input_chars": 300,
+  "input_price_per_million": 2,
+  "output_price_per_million": 8,
+  "price_source": "https://www.qianwenai.com/models/qwen3.7-plus"
+}
