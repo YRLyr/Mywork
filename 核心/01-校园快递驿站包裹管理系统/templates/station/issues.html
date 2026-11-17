@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load station_filters %}
+{% load static station_filters %}
 
 {% block content %}
 <section class="content-grid form-and-result">
   <article class="panel form-panel">
     <div class="panel-title"><div><span class="panel-index">01</span><div><h2>登记问题件</h2><p>记录事实与联系对象，便于持续跟进</p></div></div></div>
-    <form method="post" class="form-grid" data-submit-form>
+    <form id="issue-registration" method="post" class="form-grid" data-submit-form>
       {% csrf_token %}<input type="hidden" name="action" value="create">
+      <input type="hidden" name="registration_token" value="{{ registration_token }}">
       <label class="span-2"><span class="field-label">关联包裹</span><select name="package_id"><option value="">无关联包裹</option>{% for row in packages %}<option value="{{ row.package_id }}">{{ row.tracking_no|mask_tracking }} / {{ row.pickup_code|mask_pickup_code }} / {{ row.recipient_name }}</option>{% endfor %}</select><small class="field-hint">无头件等情况可先不关联包裹。</small></label>
       <label><span class="field-label">问题类型 <em>必填</em></span><select name="issue_type" required><option value="DAMAGED">破损件</option><option value="MIS_SORTED">错分件</option><option value="NO_HEAD">无头件</option><option value="LOST">遗失件</option><option value="OTHER">其他</option></select></label>
       <label><span class="field-label">登记人</span><input name="reporter_name" maxlength="50" value="{{ request.user.username }}" readonly></label>
@@ -17,7 +18,18 @@
     </form>
   </article>
 
-  <article class="panel process-panel">
+  <article class="panel process-panel" data-issue-ai="{% url 'station:issue_ai_create' %}" data-owner="{{ request.user.pk }}">
+    <div class="panel-title"><div><div><h2>AI 辅助分类</h2></div></div></div>
+    <label class="span-2"><span class="field-label">脱敏异常描述</span>
+      <textarea required maxlength="300" rows="3" placeholder="例如：外箱破裂，水杯有裂纹"></textarea>
+      <small class="field-hint">只填写异常现象，请去除姓名、地址、联系方式和识别码。</small>
+    </label>
+    <div class="form-actions">
+      <button class="soft-button" type="button" data-generate>生成分类建议</button>
+      <button class="soft-button" type="button" data-cancel hidden>放弃建议</button>
+      <button class="soft-button" type="button" data-apply hidden>填入登记表</button>
+    </div>
+    <p role="status" aria-live="polite">分类建议需由工作人员核对，也可直接人工登记。</p>
     <div class="panel-title"><div><span class="panel-index">02</span><div><h2>处理流程</h2><p>状态按实际沟通进度逐步更新</p></div></div></div>
     <ol class="process-timeline">
       <li><span>1</span><div><strong>已登记</strong><small>保存问题类型与事实描述</small></div></li>
@@ -49,4 +61,5 @@
     </table>
   </div>
 </section>
+<script src="{% static 'js/issue-ai.js' %}" defer></script>
 {% endblock %}

@@ -6,11 +6,12 @@ from uuid import uuid4
 import logging
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
-from . import db, services
+from . import db, issue_registration, services
 from .auth import operator_name
 
 logger = logging.getLogger('station.business')
@@ -275,29 +276,13 @@ def issues(request):
         if request.method == "POST":
             action = request.POST.get("action", "create")
             if action == "create":
-                issue_no = "IS" + datetime.now().strftime("%Y%m%d%H%M%S") + uuid4().hex[:4].upper()
-                package_id = request.POST.get("package_id") or None
-                courier_id = request.POST.get("responsible_courier_id") or None
-                db.execute(
-                    """
-                    INSERT INTO issue_ticket (
-                      issue_no, package_id, issue_type, reporter_name,
-                      responsible_courier_id, contact_target, description
-                    )
-                    VALUES (%s,%s,%s,%s,%s,%s,%s)
-                    """,
-                    [
-                        issue_no,
-                        package_id,
-                        request.POST.get("issue_type"),
-                        operator_name(request),
-                        courier_id,
-                        request.POST.get("contact_target"),
-                        request.POST.get("description"),
-                    ],
-                )
-                logger.info('operation=issue_create outcome=success issue_no=%s operator=%r', issue_no, operator_name(request))
-                messages.success(request, "问题件已登记，关联包裹状态和通知由触发器维护。")
+                try:
+                    issue_no, created = issue_registration.save_issue(request.POST, request.user.pk, operator_name(request))
+                except ValidationError as exc:
+                    messages.error(request, exc.messages[0])
+                    return redirect("station:issues")
+                logger.info("operation=issue_create issue_no=%s created=%s", issue_no, created)
+                messages.success(request, f"问题件已登记，编号 {issue_no}。" if created else f"该表单已登记，编号 {issue_no}。")
             elif action == "update":
                 status = request.POST.get("process_status")
                 issue_id = request.POST.get("issue_id")
@@ -359,6 +344,7 @@ def issues(request):
             couriers=couriers,
             tickets=tickets,
             issue_status=ISSUE_STATUS,
+            registration_token=issue_registration.new_token(request.user.pk),
         ),
     )
 
