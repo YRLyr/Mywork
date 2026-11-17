@@ -11,6 +11,7 @@
   const endpoint = panel.dataset.issueAi;
   let current = null;
   let latest = null;
+  let submittedText = "";
   let timer;
 
   const types = new Map(Array.from(form.elements.issue_type.options, option => [option.value, option.text]));
@@ -34,11 +35,14 @@
 
   function render(task) {
     if (task.id !== current) return;
+    if (latest && !active(latest) && active(task)) return;
+    if (latest?.status === "cancelled" && task.status !== "cancelled") return;
     latest = task;
     const result = task.result;
+    const changed = input.value.trim() !== submittedText;
     generate.disabled = active(task);
     cancel.hidden = !active(task) && task.status !== "succeeded";
-    apply.hidden = task.status !== "succeeded" || result.status !== "suggested";
+    apply.hidden = changed || task.status !== "succeeded" || result.status !== "suggested";
     const detail = {
       queued: "等待处理…", running: "处理中，可继续填写登记表。",
       failed: task.message, cancelled: "已放弃本次建议，可以重新生成或人工登记。",
@@ -46,7 +50,9 @@
         ? `候选：${types.get(result.candidate)}。请核对后再填入表单。${result.next_step}`
         : result.next_step
     }[task.status];
-    status.textContent = detail || "可直接人工登记。";
+    status.textContent = task.status === "succeeded" && changed
+      ? "描述已修改，请重新生成建议，或直接人工登记。"
+      : detail || "可直接人工登记。";
   }
 
   function failure(id, error) {
@@ -81,12 +87,13 @@
     const id = crypto.randomUUID();
     current = id;
     latest = null;
+    submittedText = input.value.trim();
     generate.disabled = true;
     cancel.hidden = true;
     apply.hidden = true;
     status.textContent = "正在提交…";
     try {
-      const task = await request(endpoint, { id, observation: input.value });
+      const task = await request(endpoint, { id, observation: submittedText });
       if (current !== id) return;
       sessionStorage.setItem(key, id);
       render(task);
@@ -111,12 +118,14 @@
 
   apply.addEventListener("click", () => {
     const result = latest?.result;
-    if (latest?.status !== "succeeded" || result.status !== "suggested") return;
+    if (input.value.trim() !== submittedText || latest?.status !== "succeeded"
+        || result.status !== "suggested") return;
     form.elements.issue_type.value = result.candidate;
     if (!form.elements.description.value.trim()) form.elements.description.value = latest.observation;
     status.textContent = "候选已填入登记表。核对类型和描述后，点击「登记问题件」保存。";
     form.elements.issue_type.focus();
   });
+  input.addEventListener("input", () => { if (latest?.status === "succeeded") render(latest); });
 
   const saved = sessionStorage.getItem(key);
   if (saved) {
@@ -124,6 +133,7 @@
     request(url(saved)).then(task => {
       if (current !== saved) return;
       input.value = task.observation;
+      submittedText = task.observation;
       render(task);
       if (task.status === "queued") run(saved);
       if (task.status === "running") poll(saved);

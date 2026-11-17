@@ -9,7 +9,7 @@
       {% csrf_token %}<input type="hidden" name="action" value="create">
       <input type="hidden" name="registration_token" value="{{ registration_token }}">
       <label class="span-2"><span class="field-label">关联包裹</span><select name="package_id"><option value="">无关联包裹</option>{% for row in packages %}<option value="{{ row.package_id }}">{{ row.tracking_no|mask_tracking }} / {{ row.pickup_code|mask_pickup_code }} / {{ row.recipient_name }}</option>{% endfor %}</select><small class="field-hint">无头件等情况可先不关联包裹。</small></label>
-      <label><span class="field-label">问题类型 <em>必填</em></span><select name="issue_type" required><option value="DAMAGED">破损件</option><option value="MIS_SORTED">错分件</option><option value="NO_HEAD">无头件</option><option value="LOST">遗失件</option><option value="OTHER">其他</option></select></label>
+      <label><span class="field-label">问题类型 <em>必填</em></span><select name="issue_type" required><option value="">请选择问题类型</option><option value="DAMAGED">破损件</option><option value="MIS_SORTED">错分件</option><option value="NO_HEAD">无头件</option><option value="LOST">遗失件</option><option value="OTHER">其他</option></select></label>
       <label><span class="field-label">登记人</span><input name="reporter_name" maxlength="50" value="{{ request.user.username }}" readonly></label>
       <label><span class="field-label">责任快递员</span><select name="responsible_courier_id"><option value="">待确认</option>{% for row in couriers %}<option value="{{ row.courier_id }}">{{ row.label }}</option>{% endfor %}</select></label>
       <label><span class="field-label">优先联系 <em>必填</em></span><select name="contact_target" required><option value="COURIER">快递员</option><option value="SENDER">寄件人</option><option value="RECIPIENT">收件人</option></select></label>

@@ -154,6 +154,7 @@ h1 { margin-bottom: 3px; font-family: var(--font-display); font-size: clamp(27px
 .ghost-button { padding: 0 15px; color: var(--forest); background: rgba(255, 253, 248, .65); border: 1px solid var(--line); }
 .ghost-button:hover, .soft-button:hover { background: var(--surface); border-color: #c9bead; }
 .soft-button { padding: 0 15px; color: var(--forest); background: var(--surface-soft); border: 1px solid var(--line); }
+[data-issue-ai] button[hidden] { display: none; }
 .small-button { min-height: 32px; padding: 0 11px; color: var(--forest); background: #edf4ef; border: 1px solid #cfdfd6; font-size: 12px; }
 .small-button.green { color: #fff; background: var(--jade); border-color: var(--jade); }
 .small-button.danger-soft { color: var(--red); background: #fff1ed; border-color: #eccbc3; }
