@@ -7,6 +7,7 @@ import logging
 from uuid import UUID
 
 from django.core.exceptions import RequestDataTooBig
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
@@ -83,7 +84,9 @@ def response(task):
 def owned(request, task_id):
     now = timezone.now()
     qs = IssueAiTask.objects.filter(pk=task_id, owner_id=request.user.pk, created_at__gte=now - RETENTION)
-    qs.filter(status="running", started_at__lt=now - DEADLINE).update(status="failed", error="expired")
+    cutoff = now - DEADLINE
+    qs.filter(Q(status="queued", created_at__lt=cutoff) |
+              Q(status="running", started_at__lt=cutoff)).update(status="failed", error="expired")
     return qs.first()
 
 
@@ -139,8 +142,9 @@ def execute(request, task_id):
     task = owned(request, task_id)
     if not task:
         return bad("任务不存在或已过期。", 404)
-    claimed = IssueAiTask.objects.filter(pk=task.pk, status="queued").update(
-        status="running", started_at=timezone.now())
+    now = timezone.now()
+    claimed = IssueAiTask.objects.filter(pk=task.pk, status="queued",
+        created_at__gte=now - DEADLINE).update(status="running", started_at=now)
     if claimed:
         try:
             values = {"status": "succeeded", "result": classify(task.observation)}

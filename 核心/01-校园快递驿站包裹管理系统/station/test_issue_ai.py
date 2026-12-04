@@ -101,6 +101,16 @@ class IssueAiIntegrationTests(TestCase):
         self.assertIn("超时", result["message"])
         self.assertNotEqual(self.create()[0],uid)
 
+    @patch("station.issue_ai.classify")
+    def test_expired_queued_task_does_not_start(self, classify):
+        uid, _ = self.create()
+        IssueAiTask.objects.filter(pk=uid).update(created_at=timezone.now() - timedelta(minutes=1))
+        result = self.client.post(self.api(uid, "execute")).json()
+        self.assertEqual((result["status"], result["result"]), ("failed", {}))
+        self.assertIn("重新生成", result["message"])
+        self.assertEqual(IssueAiTask.objects.get(pk=uid).error, "expired")
+        classify.assert_not_called()
+
     @patch("station.issue_ai.Config.read")
     @patch("station.issue_ai.provider_for")
     def test_free_text_never_reaches_page(self, provider, read):
