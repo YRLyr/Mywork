@@ -39,6 +39,7 @@ ERRORS = {
     "not_configured": "分类服务尚未启用。请直接人工登记。",
     "call_limit": "已达到模型调用上限。请继续人工登记。",
     "expired": "任务已超时。可重新生成或继续人工登记。",
+    "internal_error": "分类服务暂时异常。可重新生成，也可直接人工登记。",
 }
 
 
@@ -145,6 +146,9 @@ def execute(request, task_id):
             values = {"status": "succeeded", "result": classify(task.observation)}
         except ProviderError as exc:
             values = {"status": "failed", "error": exc.code}
+        except Exception as exc:
+            logger.error("operation=issue_ai task=%s error_type=%s", task.pk, type(exc).__name__)
+            values = {"status": "failed", "error": "internal_error"}
         # Compare and set discards late responses after cancellation or deadline.
         published = IssueAiTask.objects.filter(pk=task.pk, status="running",
             started_at__gte=timezone.now() - DEADLINE).update(**values)
