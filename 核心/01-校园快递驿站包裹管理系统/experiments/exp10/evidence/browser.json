@@ -1,0 +1,16 @@
+{
+  "id": "S16",
+  "risk": "T06",
+  "precondition": "独立测试库，工作人员登录",
+  "action": "生成建议后人工登记，取消首次进度更新，再确认更新",
+  "expected": "取消不发送写入，确认后只更新一条",
+  "actual": {
+    "cancel_posts": 0,
+    "saved": {
+      "issue_no": "ISC9101148E0414E44BA7A49FA18861B44",
+      "process_status": "PROCESSING",
+      "process_result": "已核对外箱"
+    }
+  },
+  "passed": true
+}

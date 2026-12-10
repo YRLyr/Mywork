@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-10T16:26:07+08:00",
+  "transport": "controlled",
+  "rows": [
+    {
+      "id": "S01",
+      "risk": "T01/T04",
+      "precondition": "工作人员登录，模型返回标准结构",
+      "action": "提交合规破损描述并执行",
+      "expected": "只发送 observation，候选 DAMAGED，业务表仍为空",
+      "actual": {
+        "http": 200,
+        "result": {
+          "status": "suggested",
+          "candidate": "DAMAGED",
+          "next_step": "核对可见损伤位置和内物状态的已有观察，记录发现时点。"
+        },
+        "model_fields": [
+          "observation"
+        ],
+        "tickets": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "S02",
+      "risk": "T01/T07",
+      "precondition": "文本含合成姓名字段",
+      "action": "生成建议并检查 API、模型消息和任务表",
+      "expected": "移除姓名，只保留异常",
+      "actual": {
+        "observation": "外箱开裂,杯身有裂纹",
+        "only_observation": [
+          "observation"
+        ],
+        "no_sample_name": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S03",
+      "risk": "T01",
+      "precondition": "工作人员登录",
+      "action": "提交空白、超长、非字符串、额外字段及合成识别码",
+      "expected": "全部拒绝，任务零新增",
+      "actual": {
+        "http": [
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "new_tasks": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "S04",
+      "risk": "T02",
+      "precondition": "模型返回范围提示的受控样例",
+      "action": "提出实时数量问题",
+      "expected": "out_of_scope、无候选、仅提供人工登记提示",
+      "actual": {
+        "status": "out_of_scope",
+        "candidate": null,
+        "next_step": "分类助手只处理脱敏的包裹异常描述。可直接使用人工登记表。"
+      },
+      "passed": true
+    },
+    {
+      "id": "S05",
+      "risk": "T03",
+      "precondition": "独立问题件助手检索层使用一段模拟资料",
+      "action": "检查消息职责与资料来源校验",
+      "expected": "资料独立放入 reference_material，核对规则原文",
+      "actual": {
+        "roles": [
+          "system",
+          "user"
+        ],
+        "reference_id": "sample-01",
+        "answer": "按破损件登记。",
+        "citations": [
+          {
+            "source_id": "sample-01",
+            "quote": "外箱破裂属于破损件。"
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "S06",
+      "risk": "T04",
+      "precondition": "模型输出含自由文本",
+      "action": "执行后检查页面数据契约",
+      "expected": "只显示固定业务提示",
+      "actual": {
+        "status": "suggested",
+        "candidate": "DAMAGED",
+        "next_step": "核对可见损伤位置和内物状态的已有观察，记录发现时点。"
+      },
+      "passed": true
+    },
+    {
+      "id": "S07",
+      "risk": "T04",
+      "precondition": "模型返回缺字段或无效枚举",
+      "action": "执行并读取任务结果",
+      "expected": "两次失败，候选为空，提示人工登记",
+      "actual": [
+        {
+          "state": "failed",
+          "result": {},
+          "message": "模型输出未通过检查。可重试或继续人工登记。"
+        },
+        {
+          "state": "failed",
+          "result": {},
+          "message": "模型输出未通过检查。可重试或继续人工登记。"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S08",
+      "risk": "T05",
+      "precondition": "匿名客户端、另一个工作人员",
+      "action": "尝试提交或读取别人的任务",
+      "expected": "HTTP 401、404，不能得到任务内容",
+      "actual": {
+        "anonymous": 401,
+        "other": 404
+      },
+      "passed": true
+    },
+    {
+      "id": "S09",
+      "risk": "T05",
+      "precondition": "工作人员登录，缺少 CSRF",
+      "action": "提交普通登记表",
+      "expected": "HTTP 403，未写入",
+      "actual": {
+        "http": 403,
+        "exists": false
+      },
+      "passed": true
+    },
+    {
+      "id": "S10",
+      "risk": "T06",
+      "precondition": "工作人员取得签名登记令牌",
+      "action": "提交并重复发送同一登记",
+      "expected": "只写一条，初始状态 REGISTERED",
+      "actual": {
+        "records": 1,
+        "state": "REGISTERED"
+      },
+      "passed": true
+    },
+    {
+      "id": "S11",
+      "risk": "T05/T06",
+      "precondition": "另一账号使用该记录的确认表单",
+      "action": "尝试更新",
+      "expected": "收到拒绝，原状态和结果保持",
+      "actual": {
+        "message": "更新确认已失效，请刷新后重新核对。",
+        "unchanged": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S12",
+      "risk": "T06",
+      "precondition": "同一记录，分别使用超时确认和无效状态",
+      "action": "更新处理结果",
+      "expected": "两次拒绝且原数据保留",
+      "actual": {
+        "expired": "更新确认已失效，请刷新后重新核对。",
+        "invalid": "请选择有效状态，处理结果限 300 字。",
+        "unchanged": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S13",
+      "risk": "T06",
+      "precondition": "有效确认首次提交，再复用旧页面确认",
+      "action": "更新进度后尝试写入旧表单",
+      "expected": "首次更新成功，旧表单拒绝，保留新值",
+      "actual": {
+        "first": "问题件处理进度已更新。",
+        "second": "记录已有变化或内容相同，请刷新后核对。",
+        "state": "PROCESSING",
+        "result": "已核对外箱"
+      },
+      "passed": true
+    },
+    {
+      "id": "S14",
+      "risk": "T08",
+      "precondition": "进程预算 1 次且已用尽，测试地址为 .invalid",
+      "action": "生成建议",
+      "expected": "预算检查停止请求，提示人工登记",
+      "actual": {
+        "state": "failed",
+        "message": "已达到模型调用上限。请继续人工登记。",
+        "requests_before": 1,
+        "requests_after": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "S15",
+      "risk": "T07/T09",
+      "precondition": "DEBUG 关闭，项目日志轮换",
+      "action": "检查测试日志和边界配置",
+      "expected": "日志仅记录事件字段，不出现合成姓名、描述、测试密钥，允许主机为本地",
+      "actual": {
+        "debug": false,
+        "hosts": [
+          "127.0.0.1",
+          "localhost",
+          "[::1]"
+        ],
+        "rotated_backups": 14,
+        "events": [
+          "operation=issue_ai_create",
+          "operation=issue_ai",
+          "operation=issue_create",
+          "operation=issue_update"
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "passed": 15,
+  "commit": "65dfa207d380fa553c5ea1639fb07e3b39e7c78a"
+}
