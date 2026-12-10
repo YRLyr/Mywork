@@ -13,9 +13,9 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from experiments.exp7.__main__ import HERE, load_json, normalize, validate
+from .ai_privacy import observation_without_personal_fields
 from .models import IssueAiTask
 from .rag.config import Config
-from .rag.knowledge import private_input
 from .rag.provider import Provider, ProviderError
 
 logger = logging.getLogger("station.business")
@@ -98,15 +98,19 @@ def create(request):
         data = json.loads(request.body)
         if not isinstance(data, dict) or set(data) != {"id", "observation"} or not isinstance(data["observation"], str):
             raise ValueError("请提供脱敏的异常描述。")
-        uid = UUID(str(data["id"]))
+        if not isinstance(data["id"], str):
+            raise ValueError("任务编号无效。")
+        uid = UUID(data["id"])
         if uid.version != 4:
             raise ValueError("任务编号无效。")
-        observation = normalize(data["observation"], SETTINGS["max_input_chars"])
-        if private_input(observation):
-            raise ValueError("请移除姓名、地址、联系方式及包裹识别码。")
+        if len(data["observation"]) > SETTINGS["max_input_chars"]:
+            raise ValueError("输入应为非空且不超过配置字数的脱敏描述。")
+        reduced, minimized = observation_without_personal_fields(data["observation"])
+        observation = normalize(reduced, SETTINGS["max_input_chars"])
     except RequestDataTooBig:
         return bad("描述过长。", 413)
     except (ValueError, UnicodeError) as exc:
+        logger.info("operation=issue_ai_create actor_id=%s outcome=rejected", request.user.pk)
         return bad(str(exc) if isinstance(exc, ValueError) and not isinstance(exc, json.JSONDecodeError)
                    else "请求格式有误，请重新输入。")
     IssueAiTask.objects.filter(created_at__lt=timezone.now() - RETENTION).delete()
@@ -117,6 +121,8 @@ def create(request):
         return bad("任务不存在或已过期。", 404)
     if task.observation != observation:
         return bad("该任务已有输入，请新建任务。", 409)
+    logger.info("operation=issue_ai_create actor_id=%s task=%s minimized=%s",
+                request.user.pk, task.pk, minimized)
     return response(task)
 
 

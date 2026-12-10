@@ -23,8 +23,6 @@ def record_failure(operation: str, error: Exception) -> None:
     logger.warning('operation=%s outcome=rejected error_type=%s error_code=%s', operation, type(source).__name__, code)
 
 
-ISSUE_STATUS = ("REGISTERED", "CONTACTED", "PROCESSING", "RESOLVED", "CLOSED")
-
 PAGE_META = {
     "dashboard": ("运营总览", "集中查看包裹、库位与待处理事项。"),
     "inbound": ("核心作业", "登记到站包裹，完成库位分配与取件码生成。"),
@@ -284,20 +282,13 @@ def issues(request):
                 logger.info("operation=issue_create issue_no=%s created=%s", issue_no, created)
                 messages.success(request, f"问题件已登记，编号 {issue_no}。" if created else f"该表单已登记，编号 {issue_no}。")
             elif action == "update":
-                status = request.POST.get("process_status")
-                issue_id = request.POST.get("issue_id")
-                result = request.POST.get("process_result") or None
-                db.execute(
-                    """
-                    UPDATE issue_ticket
-                    SET process_status=%s,
-                        process_result=%s,
-                        resolved_at=CASE WHEN %s IN ('RESOLVED','CLOSED') THEN NOW() ELSE resolved_at END
-                    WHERE issue_id=%s
-                    """,
-                    [status, result, status, issue_id],
-                )
-                logger.info('operation=issue_update outcome=success issue_id=%s operator=%r', issue_id, operator_name(request))
+                try:
+                    issue_id = issue_registration.update_progress(request.POST, request.user.pk)
+                except ValidationError as exc:
+                    logger.info("operation=issue_update outcome=rejected actor_id=%s", request.user.pk)
+                    messages.error(request, exc.messages[0])
+                    return redirect("station:issues")
+                logger.info("operation=issue_update outcome=success issue_id=%s actor_id=%s", issue_id, request.user.pk)
                 messages.success(request, "问题件处理进度已更新。")
             return redirect("station:issues")
 
@@ -334,6 +325,8 @@ def issues(request):
     except Exception as exc:
         return db_error(request, exc)
 
+    for ticket in tickets:
+        ticket["progress_token"] = issue_registration.progress_token(request.user.pk, ticket)
     return render(
         request,
         "station/issues.html",
@@ -343,7 +336,7 @@ def issues(request):
             packages=packages,
             couriers=couriers,
             tickets=tickets,
-            issue_status=ISSUE_STATUS,
+            issue_status=issue_registration.STATUSES,
             registration_token=issue_registration.new_token(request.user.pk),
         ),
     )

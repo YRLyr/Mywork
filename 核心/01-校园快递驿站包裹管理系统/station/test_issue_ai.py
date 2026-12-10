@@ -39,7 +39,7 @@ class IssueAiIntegrationTests(TestCase):
         self.assertEqual(self.create()[1].status_code, 403)
 
     def test_invalid_input_is_not_saved(self):
-        for value in ("", "外箱破裂，手机号：13800002001", "长" * 301):
+        for value in ("", "外箱破裂，编号 00000000000", "长" * 301):
             self.assertEqual(self.create(value)[1].status_code, 400)
         self.assertFalse(IssueAiTask.objects.exists())
 

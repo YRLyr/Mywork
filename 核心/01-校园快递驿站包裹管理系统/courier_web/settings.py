@@ -2,14 +2,16 @@ from pathlib import Path
 import os
 
 from dotenv import load_dotenv
+from django.core.management.utils import get_random_secret_key
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-courier-service-key")
-DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "*"]
+configured_key = os.getenv("DJANGO_SECRET_KEY", "")
+SECRET_KEY = configured_key if len(configured_key) >= 50 else get_random_secret_key()
+DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -80,12 +82,16 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-LOG_DIR = BASE_DIR / 'logs'
+LOG_DIR = Path(os.getenv("COURIER_LOG_DIR", str(BASE_DIR / "logs")))
 LOG_DIR.mkdir(exist_ok=True)
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {'business': {'format': '%(asctime)s %(levelname)s %(message)s'}},
-    'handlers': {'business_file': {'class': 'logging.FileHandler', 'filename': LOG_DIR / 'business.log', 'encoding': 'utf-8', 'formatter': 'business'}},
+    'handlers': {'business_file': {
+        'class': 'logging.handlers.TimedRotatingFileHandler',
+        'filename': LOG_DIR / 'business.log', 'encoding': 'utf-8', 'formatter': 'business',
+        'when': 'midnight', 'backupCount': 14,
+    }},
     'loggers': {'station.business': {'handlers': ['business_file'], 'level': 'INFO', 'propagate': False}},
 }

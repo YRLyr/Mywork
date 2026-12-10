@@ -70,7 +70,7 @@ def fixture(auth_db=":memory:"):
     other = users.objects.create_user("exp9_other", is_staff=True)
     clients = []
     for user in (staff, other):
-        client = Client(enforce_csrf_checks=True, raise_request_exception=False)
+        client = Client(enforce_csrf_checks=True, raise_request_exception=False, HTTP_HOST="localhost")
         client.get("/login/")
         client.defaults["HTTP_X_CSRFTOKEN"] = client.cookies["csrftoken"].value
         client.force_login(user)

@@ -95,6 +95,10 @@
     try {
       const task = await request(endpoint, { id, observation: submittedText });
       if (current !== id) return;
+      if (input.value.trim() === submittedText) {
+        input.value = task.observation;
+        submittedText = task.observation;
+      }
       sessionStorage.setItem(key, id);
       render(task);
       run(id);

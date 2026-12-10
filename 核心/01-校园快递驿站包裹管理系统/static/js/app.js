@@ -114,7 +114,15 @@
         event.preventDefault();
         pendingForm = form;
         title.textContent = form.dataset.confirmTitle || "确认执行此操作？";
-        message.textContent = form.dataset.confirmMessage || "请核对信息后继续。";
+        const fields = form.elements;
+        if (form.dataset.issueConfirm === "create") {
+          const label = field => fields[field].selectedOptions[0].text;
+          message.textContent = `登记一条${label("issue_type")}。关联包裹：${label("package_id")}。优先联系：${label("contact_target")}。快递员：${label("responsible_courier_id")}。描述：${fields.description.value.trim()}`;
+        } else if (form.dataset.issueConfirm === "update") {
+          message.textContent = `确认后更新 ${form.dataset.issueNumber} 的状态为「${fields.process_status.selectedOptions[0].text}」。处理结果：${fields.process_result.value.trim() || "清空"}。`;
+        } else {
+          message.textContent = form.dataset.confirmMessage || "请核对信息后继续。";
+        }
         if (typeof dialog.showModal === "function") {
           dialog.showModal();
         } else if (window.confirm(`${title.textContent}\n${message.textContent}`)) {
@@ -139,6 +147,7 @@
         dialog.close();
       }
     });
+    dialog.addEventListener("close", () => { pendingForm = null; });
   }
 
   function setupSubmittingStates() {

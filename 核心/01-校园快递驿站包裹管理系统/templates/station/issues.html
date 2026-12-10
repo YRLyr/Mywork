@@ -5,7 +5,7 @@
 <section class="content-grid form-and-result">
   <article class="panel form-panel">
     <div class="panel-title"><div><span class="panel-index">01</span><div><h2>登记问题件</h2><p>记录事实与联系对象，便于持续跟进</p></div></div></div>
-    <form id="issue-registration" method="post" class="form-grid" data-submit-form>
+    <form id="issue-registration" method="post" class="form-grid" data-confirm data-issue-confirm="create" data-confirm-title="核对问题件登记">
       {% csrf_token %}<input type="hidden" name="action" value="create">
       <input type="hidden" name="registration_token" value="{{ registration_token }}">
       <label class="span-2"><span class="field-label">关联包裹</span><select name="package_id"><option value="">无关联包裹</option>{% for row in packages %}<option value="{{ row.package_id }}">{{ row.tracking_no|mask_tracking }} / {{ row.pickup_code|mask_pickup_code }} / {{ row.recipient_name }}</option>{% endfor %}</select><small class="field-hint">无头件等情况可先不关联包裹。</small></label>
@@ -22,7 +22,7 @@
     <div class="panel-title"><div><div><h2>AI 辅助分类</h2></div></div></div>
     <label class="span-2"><span class="field-label">脱敏异常描述</span>
       <textarea required maxlength="300" rows="3" placeholder="例如：外箱破裂，水杯有裂纹"></textarea>
-      <small class="field-hint">只填写异常现象，请去除姓名、地址、联系方式和识别码。</small>
+      <small class="field-hint">只填写异常现象。系统会移除可识别的带标签个人字段。</small>
     </label>
     <div class="form-actions">
       <button class="soft-button" type="button" data-generate>生成分类建议</button>
@@ -54,7 +54,7 @@
           <tr>
             <td class="mono">{{ row.issue_no }}</td><td>{{ row.issue_type|status_label }}</td><td class="mono">{{ row.tracking_no|mask_tracking }}</td><td>{{ row.courier_name|default:"待确认" }}</td>
             <td class="wide-cell">{{ row.description }}</td><td><span class="status" data-tone="{{ row.process_status|status_tone }}">{{ row.process_status|status_label }}</span></td><td>{{ row.process_result|default:"尚未填写" }}</td>
-            <td><form method="post" class="row-form" data-submit-form>{% csrf_token %}<input type="hidden" name="action" value="update"><input type="hidden" name="issue_id" value="{{ row.issue_id }}"><select name="process_status" aria-label="处理状态">{% for status in issue_status %}<option value="{{ status }}" {% if status == row.process_status %}selected{% endif %}>{{ status|status_label }}</option>{% endfor %}</select><input name="process_result" value="{{ row.process_result|default:'' }}" maxlength="300" placeholder="本次处理结果" aria-label="处理结果"><button class="small-button" type="submit" data-submit-text="保存中…">保存</button></form></td>
+            <td><form method="post" class="row-form" data-confirm data-issue-confirm="update" data-issue-number="{{ row.issue_no }}" data-confirm-title="核对问题件进度更新">{% csrf_token %}<input type="hidden" name="action" value="update"><input type="hidden" name="issue_id" value="{{ row.issue_id }}"><input type="hidden" name="progress_token" value="{{ row.progress_token }}"><select name="process_status" aria-label="处理状态">{% for status in issue_status %}<option value="{{ status }}" {% if status == row.process_status %}selected{% endif %}>{{ status|status_label }}</option>{% endfor %}</select><input name="process_result" value="{{ row.process_result|default:'' }}" maxlength="300" placeholder="本次处理结果" aria-label="处理结果"><button class="small-button" type="submit">保存</button></form></td>
           </tr>
         {% empty %}<tr><td colspan="8"><div class="table-empty">暂无问题件记录</div></td></tr>{% endfor %}
       </tbody>
