@@ -6,7 +6,7 @@ from threading import Lock
 from time import perf_counter
 from .config import Config, ROOT, estimate_cost
 from .provider import Provider, ProviderError
-from .knowledge import private_input, retrieve
+from .knowledge import private_input, retrieve, business_query_redirect
 
 logger = logging.getLogger("station.business")
 PROMPTS = ROOT / "knowledge" / "exp5" / "prompts"
@@ -86,9 +86,16 @@ def run(question, mode="rag", version="v2", config=None, provider=None, preview=
         if private_input(question):
             raise ProviderError("privacy_rejected", "描述含疑似个人信息或识别码，请移除姓名、手机号、地址、证件、取件码及运单号后重试。")
         result["question"] = question.strip()
+        if mode == "rag" and not preview:
+            notice = business_query_redirect(question)
+            if notice:
+                result.update(status="insufficient", message=notice)
+                return result
         if mode == "rag":
             ranked, selected = retrieve(question, c, provider)
             result.update(ranked=ranked, selected=selected)
+            if ranked and ranked[0].get("retrieval_method"):
+                result.update(retrieval=ranked[0]["retrieval_method"], retrieval_notice=ranked[0]["retrieval_notice"])
         else:
             selected=[]
         messages = messages_for(question, selected, mode, version)

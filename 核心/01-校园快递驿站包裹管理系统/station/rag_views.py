@@ -1,6 +1,6 @@
 import json
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods, require_POST
 from .rag.config import Config
 from .rag.engine import run
@@ -8,18 +8,24 @@ from .rag.engine import run
 
 @require_http_methods(["GET", "POST"])
 def assistant(request):
-    result=None
+    result=request.session.get("rag_last_result")
     question=""
     config_error=False
     try:
         config=Config.read()
-        missing=config.missing(config.retrieval=="vector")
+        missing=list(dict.fromkeys(config.missing()+(
+            config.missing(True) if config.retrieval=="vector" else [])))
         if request.method=="POST":
             question=request.POST.get("question","")
             result=run(question,config=config)
             # 隐私拦截后不把原始输入重新渲染。
             if result.get("error_code")=="privacy_rejected":
                 question=""
+            # POST后转为GET，刷新结果页不会再次请求收费接口。
+            # 会话仅保存显示需要的脱敏结果，不保存原始输入、Prompt或原始响应。
+            request.session["rag_last_result"]={key:result[key] for key in (
+                "status","message","answer","ranked","error_code","retrieval_notice") if key in result}
+            return redirect("station:assistant")
     except ValueError:
         config_error=True;missing=["配置值无效，请检查本机实验5配置。"]
     return render(request,"station/assistant.html",{

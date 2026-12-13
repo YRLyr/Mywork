@@ -7,7 +7,7 @@ from .config import ROOT
 
 KB = ROOT / "knowledge" / "exp5"
 INDEX = ROOT / "runtime" / "exp5" / "index.json"
-TERMS = ("破损", "裂纹", "错分", "无头件", "面单", "取件", "手机号", "代取", "身份", "赔付", "责任", "滞留", "寒暑假", "通知", "人工", "确认", "拍照", "登记", "信息", "补充", "丢失", "状态", "分类", "不对", "找不到")
+TERMS = ("破损", "裂纹", "错分", "无头件", "面单", "取件", "手机号", "代取", "身份", "赔付", "责任", "滞留", "寒暑假", "通知", "人工", "确认", "拍照", "登记", "信息", "补充", "丢失", "状态", "分类", "不对", "找不到", "外包装", "内容物", "完好", "磨损", "模糊", "收件人", "遗失", "交接")
 ALIASES = {"摔坏": "破损", "水杯碎": "破损", "送错": "错分", "认领": "无头件", "取快递": "取件", "放假": "寒暑假", "短信": "通知"}
 
 
@@ -92,25 +92,48 @@ def select_vector_candidates(ranked, question, threshold):
     return accepted
 
 
+def keyword_retrieve(items, question, top_k, updated=False):
+    query_terms = keywords(question)
+    for item in items:
+        matches = query_terms & keywords(item["heading"] + item["text"])
+        item["score"] = len(matches)
+        item["matched_terms"] = sorted(matches)
+        if updated:
+            item["retrieval_method"] = "keyword"
+            item["retrieval_notice"] = "知识资料已更新，本次采用本地关键词检索；尚未重新生成向量索引。"
+    ranked = sorted(items, key=lambda i: (-i["score"], i["id"]))[:top_k]
+    accepted = [i for i in ranked if set(i["matched_terms"]) - {"信息", "人工", "确认", "补充", "状态", "分类"}]
+    return ranked, accepted
+
+
+def business_query_redirect(question):
+    """仅拦截明确实时查询；规则、类别数量和登记流程仍可检索。"""
+    entity = re.search(r"问题件|包裹|快递|库存|破损件|无头件|错分件", question)
+    quantity = re.search(r"多少(?!种)|几[个件条]|总数|数量|总计|统计", question)
+    category = re.search(r"多少种|类型|类别|种类|方式", question)
+    pending = re.search(r"哪些.*(?:未处理|没有处理|还没处理|待处理|处理中|未解决)|(?:列出|清单).*?(?:问题件|包裹)|(?:库里|目前|当前|今天).*有哪些.*(?:问题件|包裹)", question)
+    specific = re.search(r"(?:某个?|这个|这件|我的|指定).{0,8}(?:包裹|快递|问题件).*(?:在哪|位置|状态|进度|到哪|处理完|出库|入库)", question)
+    if (entity and quantity and not category) or pending or specific:
+        return "助手只检索规则文档，无法查询或统计实时业务数据。请到系统的问题件列表查看数量和处理进度，或到包裹查询、库存页面查看包裹位置与状态；不能依据知识库猜测结果。"
+    return None
+
+
 def retrieve(question, config, provider):
     items = chunks()
     if config.retrieval == "keyword":
-        query_terms = keywords(question)
-        for item in items:
-            matches = query_terms & keywords(item["heading"] + item["text"])
-            item["score"] = len(matches)
-            item["matched_terms"] = sorted(matches)
-        ranked = sorted(items, key=lambda i: (-i["score"], i["id"]))[:config.top_k]
-        # 通用词“信息/人工/确认”单独命中不视作有用资料。
-        accepted = [i for i in ranked if set(i["matched_terms"]) - {"信息", "人工", "确认", "补充", "状态"}]
-        return ranked, accepted
+        return keyword_retrieve(items, question, config.top_k)
     try:
         index = json.loads(INDEX.read_text(encoding="utf-8"))
-        if index["fingerprint"] != fingerprint(items) or index["model"] != config.embedding_model or index["dimensions"] != config.dimensions or index["endpoint"] != config.embedding_url or len(index["vectors"]) != len(items):
+        if index["model"] != config.embedding_model or index["dimensions"] != config.dimensions or index["endpoint"] != config.embedding_url:
             raise ValueError()
         for vector in index["vectors"]:
             if len(vector) != config.dimensions or not all(isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in vector) or not any(vector):
                 raise ValueError()
+        if index["fingerprint"] != fingerprint(items):
+            # 不自动重建索引、不混用旧向量；新资料先通过无外部请求的关键词检索生效。
+            return keyword_retrieve(items, question, config.top_k, updated=True)
+        if len(index["vectors"]) != len(items):
+            raise ValueError()
     except (OSError, ValueError, KeyError, TypeError):
         from .provider import ProviderError
         raise ProviderError("index_not_ready", "向量索引缺失、已过期或配置变化，请重新构建索引。") from None

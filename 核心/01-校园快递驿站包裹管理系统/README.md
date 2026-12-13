@@ -1,34 +1,45 @@
 # 校园快递驿站包裹管理系统
 
-## 实验5接入准备
+## 问题件辅助能力
 
-已实现独立的知识问答与RAG模块，入口为工作人员登录后的 `/assistant/`。实验5已完成5个简短问题的真实云端对照及2个问题的定向复测，记录位于 `docs/实验5证据/`。本地配置为 `.env.exp5`，它与数据库使用的 `.env` 分开，密钥和向量索引不提交仓库。网页启用云端前仍需按自己的额度设置配置。
+在「问题件」页面输入脱敏描述，生成分类候选并核对，再确认登记。「问题件助手」通过本地规则库检索和模型生成提供带出处的说明。实验 6 的工具调用演示通过独立命令行运行，使用合成问题件样例。
 
-待填项、模块说明、补入后执行的命令及实际模型名称解释见 [实验5-接入准备与待填项](docs/实验5-接入准备与待填项.md)。问题件助手只提供候选建议和出处，正式业务处理仍由工作人员确认。
+模型配置与实验结果见 [实验 5 运行说明](docs/实验5-接入准备与待填项.md)、[实验 6 工具调用](docs/实验6-运行说明.md)、[实验 9 回归](experiments/exp9/README.md) 和 [实验 10 安全检查](experiments/exp10/README.md)。
 
 ## 运行环境
 
 - Python 3.12
-- MySQL 本地数据库：`courierservice`
+- MySQL 8.x。本机演示使用独立数据库，例如 `courier_final_demo`
 - 数据库脚本目录：`sql`
 
 ## 配置
 
-复制或修改 `.env`：
+在 PowerShell 中进入项目目录，创建虚拟环境并安装依赖。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+按本机 MySQL 连接填写 `.env`，DB_PASSWORD 填本机授权账号的密码。初始化账号需要创建库、表、视图、触发器和存储程序的权限。使用以下命令生成 Django 签名密钥，填入本机 `.env` 的 DJANGO_SECRET_KEY。
+
+```powershell
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
 ```ini
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_NAME=courierservice
+DB_NAME=courier_final_demo
 DB_USER=root
 DB_PASSWORD=
 ```
 
 ## 初始化数据库
 
-```bash
-pip install -r requirements.txt
-python manage.py init_db
+```powershell
+.\.venv\Scripts\python.exe manage.py init_db
 ```
 
 `init_db` 会按顺序执行：
@@ -41,18 +52,24 @@ python manage.py init_db
 
 首次启动前初始化工作人员账号与会话库：
 
-```bash
-python manage.py migrate
-python manage.py create_staff station_operator
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py create_staff station_operator
 ```
 
 密码由本人通过隐藏输入设置，不在仓库中保存。已有业务数据库升级到实验4修订版时执行 `python manage.py upgrade_exp4`；该命令备份旧约束与过程定义，更新手机号核验约束及两个核心过程，保留包裹和取件记录。
 
-```bash
-python manage.py runserver 127.0.0.1:8000
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --insecure
 ```
 
 浏览器访问：`http://127.0.0.1:8000/`
+
+本机演示通过 `--insecure` 提供静态样式和脚本，同时保持 `DJANGO_DEBUG=0`。该启动命令仅用于本机开发与验收。
+
+需要演示真实模型时，复制 `.env.exp5.example` 为 `.env.exp5`，使用本人获授权的服务地址与密钥，设置 `EXP5_LIVE_ENABLED=1`、`EXP5_MAX_CALLS=12`，保持 `EXP5_RETRIEVAL=keyword` 即可从本地规则开始。调整后重启服务。若改用向量检索，应先配置 Embedding 模型并运行 `manage.py exp5 index --live` 生成对应索引。
+
+样例描述「外箱开裂，杯身有裂纹」。登录后进入「问题件」，生成建议，核对「破损件」，填表并确认登记，随后在问题件列表看到新记录。模型未配置或失败时，页面提示继续人工登记。
 
 系统会先进入工作人员登录页面。管理页面和概览接口要求工作人员账号；退出会撤销数据库会话。业务数据使用MySQL，Django账号与会话默认使用本地SQLite，可用 `AUTH_DB_PATH` 指定位置。
 

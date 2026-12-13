@@ -12,7 +12,7 @@ from unittest.mock import patch, MagicMock
 from urllib.error import HTTPError, URLError
 from .config import Config
 from .provider import Provider, ProviderError
-from .knowledge import chunks, retrieve, private_input, cosine, fingerprint, select_vector_candidates
+from .knowledge import chunks, retrieve, private_input, cosine, fingerprint, select_vector_candidates, business_query_redirect
 from .engine import run, messages_for, validate_answer
 
 
@@ -24,6 +24,48 @@ def configured(**kw):
 
 
 class LocalRagTests(unittest.TestCase):
+    def test_live_data_questions_bypass_all_cloud_calls(self):
+        questions = ["库里有多少问题件？", "统计当前问题件数量", "今天有几个包裹入库？",
+                     "哪些问题件尚未处理？", "列出包裹清单", "当前有哪些问题件？",
+                     "这个包裹现在在哪？", "某个包裹处理完了吗？"]
+        for question in questions:
+            with self.subTest(question=question):
+                p=Provider(configured(retrieval="vector"))
+                with patch.object(p,"embed",side_effect=AssertionError("禁止调用Embedding")), \
+                     patch.object(p,"chat",side_effect=AssertionError("禁止调用对话模型")):
+                    result=run(question,config=p.config,provider=p)
+                self.assertEqual(result["status"],"insufficient")
+                self.assertIn("问题件列表",result["message"])
+                self.assertEqual(p.calls,0)
+
+    def test_rule_questions_are_not_mistaken_for_live_queries(self):
+        for question in ["问题件有多少种类型？", "哪些情况算破损件？", "问题件状态有哪些？",
+                         "面单模糊但还能核对收件人怎么办？", "这个件不对怎么分类？"]:
+            self.assertIsNone(business_query_redirect(question),question)
+
+    def test_updated_corpus_uses_current_keyword_rules_without_embedding(self):
+        c=configured(retrieval="vector")
+        p=Provider(c)
+        with tempfile.TemporaryDirectory() as folder:
+            file=Path(folder)/"index.json"
+            file.write_text(json.dumps({"model":c.embedding_model,"dimensions":2,
+                "fingerprint":"previous-knowledge-version","endpoint":c.embedding_url,
+                "vectors":[[1,0]]}),encoding="utf-8")
+            with patch("station.rag.knowledge.INDEX",file), \
+                 patch.object(p,"embed",side_effect=AssertionError("禁止调用Embedding")):
+                ranked,selected=retrieve("外包装破损但内容物完好",c,p)
+        self.assertTrue(selected)
+        self.assertEqual(ranked[0]["heading"],"外包装破损而内容物完好")
+        self.assertEqual(ranked[0]["retrieval_method"],"keyword")
+        self.assertEqual(p.calls,0)
+
+    def test_privacy_check_precedes_live_query_notice(self):
+        p=Provider(configured(retrieval="vector"))
+        result=run("手机号：13800002001，这个包裹在哪？",config=p.config,provider=p)
+        self.assertEqual(result["error_code"],"privacy_rejected")
+        self.assertEqual(result["question"],"")
+        self.assertEqual(p.calls,0)
+
     def test_lexical_support_rescues_relevant_vector_candidate(self):
         item={"heading":"无头件登记","text":"面单无法识别可以登记无头件。","score":.48}
         selected=select_vector_candidates([item],"面单无法识别且两人认领，如何登记？",.55)
