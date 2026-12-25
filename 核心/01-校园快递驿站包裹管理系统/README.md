@@ -65,6 +65,20 @@ DB_PASSWORD=
 
 浏览器访问：`http://127.0.0.1:8000/`
 
+### 在另一台电脑创建同一个演示账号
+
+完成依赖安装和本机 MySQL 配置后，运行源码自带的 `run_demo.bat`。该脚本会初始化独立的 `courier_final_demo` 业务库和 `local_demo.sqlite3` 账号库、创建工作人员账号 `LRY` 并启动服务。首次创建时，按提示输入两次现场约定的演示密码。也可以逐条运行下方命令。
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py manage.py init_db --settings courier_web.demo_settings
+& $py manage.py migrate --settings courier_web.demo_settings
+& $py manage.py create_staff LRY --local-demo --settings courier_web.demo_settings
+& $py manage.py runserver 127.0.0.1:8016 --insecure --settings courier_web.demo_settings
+```
+
+在本机打开 `http://127.0.0.1:8016/` 登录。演示服务仅在本机使用。若已创建同名演示账号，需要调整密码时可在创建命令加 `--reset-password`。
+
 本机演示通过 `--insecure` 提供静态样式和脚本，同时保持 `DJANGO_DEBUG=0`。该启动命令仅用于本机开发与验收。
 
 需要演示真实模型时，复制 `.env.exp5.example` 为 `.env.exp5`，使用本人获授权的服务地址与密钥，设置 `EXP5_LIVE_ENABLED=1`、`EXP5_MAX_CALLS=12`，保持 `EXP5_RETRIEVAL=keyword` 即可从本地规则开始。调整后重启服务。若改用向量检索，应先配置 Embedding 模型并运行 `manage.py exp5 index --live` 生成对应索引。

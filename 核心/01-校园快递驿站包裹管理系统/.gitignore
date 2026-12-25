@@ -4,6 +4,7 @@ runtime/
 __pycache__/
 *.pyc
 local_django.sqlite3
+local_demo.sqlite3*
 .venv/
 .idea/
 logs/

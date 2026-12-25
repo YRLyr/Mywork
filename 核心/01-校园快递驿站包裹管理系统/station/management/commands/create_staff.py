@@ -4,6 +4,7 @@ import os
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
@@ -15,8 +16,11 @@ class Command(BaseCommand):
         parser.add_argument("username", help="登录账号，不超过50个字符")
         parser.add_argument("--reset-password", action="store_true", help="为已存在的账号重设密码并启用工作人员权限")
         parser.add_argument("--password-env", help="可选：读取此环境变量的密码，适用于自动化初始化")
+        parser.add_argument("--local-demo", action="store_true", help="仅在本机演示配置中允许简短演示密码")
 
     def handle(self, *args, **options):
+        if options["local_demo"] and not getattr(settings, "LOCAL_DEMO_MODE", False):
+            raise CommandError("演示密码仅限 courier_web.demo_settings 配置。")
         User = get_user_model()
         username = options["username"].strip()
         if not username or len(username) > 50:
@@ -45,10 +49,13 @@ class Command(BaseCommand):
                 raise CommandError("两次输入的密码不一致。")
 
         user = existing or User(username=username)
-        try:
-            validate_password(password, user)
-        except ValidationError as exc:
-            raise CommandError("；".join(exc.messages)) from exc
+        if not password:
+            raise CommandError("密码不能为空。")
+        if not options["local_demo"]:
+            try:
+                validate_password(password, user)
+            except ValidationError as exc:
+                raise CommandError("；".join(exc.messages)) from exc
         user.is_active = True
         user.is_staff = True
         user.set_password(password)
