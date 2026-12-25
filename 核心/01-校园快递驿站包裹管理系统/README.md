@@ -31,7 +31,7 @@ Copy-Item .env.example .env
 ```ini
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_NAME=courier_final_demo
+DB_NAME=courierservice
 DB_USER=root
 DB_PASSWORD=
 ```
@@ -65,9 +65,9 @@ DB_PASSWORD=
 
 浏览器访问：`http://127.0.0.1:8000/`
 
-Windows 也可运行 `run_server.bat`。它会先安装依赖并初始化账号和会话表，再启动普通工作台。首次使用仍需按上面的命令创建自己的工作人员账号。录制演示时，运行下方的 `run_demo.bat`，在 8016 端口用 LRY 登录。
+Windows 也可运行 `run_server.bat`。它会安装依赖、初始化账号和会话表，并在普通入口的账号库中创建 LRY。第一次创建时，按提示输入两次现场约定的演示密码。随后在 `http://127.0.0.1:8000/` 用 LRY 登录。普通入口使用 `.env` 中设置的业务库。
 
-### 在另一台电脑创建同一个演示账号
+### 使用独立的演示入口
 
 完成依赖安装和本机 MySQL 配置后，运行源码自带的 `run_demo.bat`。该脚本会初始化独立的 `courier_final_demo` 业务库和 `local_demo.sqlite3` 账号库、创建工作人员账号 `LRY` 并启动服务。首次创建时，按提示输入两次现场约定的演示密码。也可以逐条运行下方命令。
 
@@ -79,7 +79,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py manage.py runserver 127.0.0.1:8016 --insecure --settings courier_web.demo_settings
 ```
 
-在本机打开 `http://127.0.0.1:8016/` 登录。演示服务仅在本机使用。若已创建同名演示账号，需要调整密码时可在创建命令加 `--reset-password`。
+在本机打开 `http://127.0.0.1:8016/` 登录。两套账号库分别保存 LRY，首次设置时输入同一个演示密码，即可用同一组账号和密码分别登录。需要调整密码时，可在对应的创建命令加 `--reset-password`。8000 使用 `courier_web.local_settings`，8016 使用 `courier_web.demo_settings`。
 
 本机演示通过 `--insecure` 提供静态样式和脚本，同时保持 `DJANGO_DEBUG=0`。该启动命令仅用于本机开发与验收。
 

@@ -2,7 +2,7 @@
 import os
 from copy import deepcopy
 
-from .settings import *  # noqa: F403
+from .local_settings import *  # noqa: F403
 
 # Keep demonstration accounts and parcel records separate from normal operation.
 os.environ["DB_NAME"] = "courier_final_demo"
@@ -12,6 +12,7 @@ DATABASES = {
         "NAME": BASE_DIR / "local_demo.sqlite3",
     },
 }
-LOCAL_DEMO_MODE = True
+SESSION_COOKIE_NAME = "courier_demo_session"
+CSRF_COOKIE_NAME = "courier_demo_csrftoken"
 LOGGING = deepcopy(LOGGING)
 LOGGING["handlers"]["business_file"]["filename"] = LOG_DIR / "demo-business.log"

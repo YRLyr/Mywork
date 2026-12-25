@@ -20,7 +20,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if options["local_demo"] and not getattr(settings, "LOCAL_DEMO_MODE", False):
-            raise CommandError("演示密码仅限 courier_web.demo_settings 配置。")
+            raise CommandError("演示密码仅限 courier_web.local_settings 或 courier_web.demo_settings 配置。")
         User = get_user_model()
         username = options["username"].strip()
         if not username or len(username) > 50:
